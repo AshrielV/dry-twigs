@@ -16,6 +16,10 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> TWIG_CRUNCH = SOUNDS.register("block.twigs.crunch",
             () -> SoundEvent.createVariableRangeEvent(DryTwigs.id("block.twigs.crunch")));
 
+    /** Bursting log: three spliced fire bursts. */
+    public static final DeferredHolder<SoundEvent, SoundEvent> FIRE_BURST = SOUNDS.register("block.bursting_log.burst",
+            () -> SoundEvent.createVariableRangeEvent(DryTwigs.id("block.bursting_log.burst")));
+
     public static final SoundType TWIGS_SOUND = new DeferredSoundType(1.0F, 1.0F,
             TWIG_CRUNCH,
             () -> SoundEvents.MANGROVE_ROOTS_STEP,

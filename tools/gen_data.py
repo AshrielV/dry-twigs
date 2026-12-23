@@ -25,9 +25,20 @@ ROT = {"north": {}, "east": {"y": 90}, "south": {"y": 180}, "west": {"y": 270}, 
 write(f"{A}/blockstates/thorns.json", {"multipart": [
     {"when": {f: "true"}, "apply": {"model": f"{NS}:block/thorns", **ROT[f]}} for f in FACES
 ]})
+write(f"{A}/blockstates/bursting_thorns.json", {"multipart": [
+    {"when": {f: "true"}, "apply": {"model": f"{NS}:block/thorns", **ROT[f]}} for f in FACES
+]})
+# leafy bundles draw their leaves with a block entity renderer on top of the normal model
 write(f"{A}/blockstates/twig_bundle.json", {"variants": {
-    "crunched=false": {"model": f"{NS}:block/twig_bundle"},
-    "crunched=true": {"model": f"{NS}:block/twig_bundle_crunched"},
+    "crunched=false,leafy=false": {"model": f"{NS}:block/twig_bundle"},
+    "crunched=false,leafy=true": {"model": f"{NS}:block/twig_bundle"},
+    "crunched=true,leafy=false": {"model": f"{NS}:block/twig_bundle_crunched"},
+    "crunched=true,leafy=true": {"model": f"{NS}:block/twig_bundle_crunched"},
+}})
+write(f"{A}/blockstates/bursting_log.json", {"variants": {
+    "axis=y": {"model": f"{NS}:block/bursting_log"},
+    "axis=z": {"model": f"{NS}:block/bursting_log_horizontal", "x": 90},
+    "axis=x": {"model": f"{NS}:block/bursting_log_horizontal", "x": 90, "y": 90},
 }})
 write(f"{A}/blockstates/brush_pile.json", {"variants": {"": [
     {"model": f"{NS}:block/brush_pile"},
@@ -68,18 +79,36 @@ write(f"{A}/models/block/brush_pile.json", {
                  "side": f"{NS}:block/brush_pile_side"},
 })
 
+write(f"{A}/models/block/bursting_log.json", {"parent": "minecraft:block/cube_column",
+    "textures": {"end": f"{NS}:block/bursting_log_top", "side": f"{NS}:block/bursting_log"}})
+write(f"{A}/models/block/bursting_log_horizontal.json", {"parent": "minecraft:block/cube_column_horizontal",
+    "textures": {"end": f"{NS}:block/bursting_log_top", "side": f"{NS}:block/bursting_log"}})
+
 # ---------- item models ----------
 write(f"{A}/models/item/thorns.json", {"parent": "minecraft:item/generated", "textures": {"layer0": f"{NS}:block/thorns"}})
+write(f"{A}/models/item/bursting_thorns.json", {"parent": "minecraft:item/generated", "textures": {"layer0": f"{NS}:block/thorns"}})
+write(f"{A}/models/item/bursting_log.json", {"parent": f"{NS}:block/bursting_log"})
 write(f"{A}/models/item/twig_bundle.json", {"parent": f"{NS}:block/twig_bundle"})
 write(f"{A}/models/item/brush_pile.json", {"parent": f"{NS}:block/brush_pile"})
 
 # ---------- sounds / lang ----------
-write(f"{A}/sounds.json", {"block.twigs.crunch": {
-    "subtitle": "subtitles.drytwigs.block.twigs.crunch",
-    "sounds": [f"{NS}:twig_crunch1", f"{NS}:twig_crunch2"],
-}})
+write(f"{A}/sounds.json", {
+    "block.twigs.crunch": {
+        "subtitle": "subtitles.drytwigs.block.twigs.crunch",
+        "sounds": [f"{NS}:twig_crunch1", f"{NS}:twig_crunch2"],
+    },
+    "block.bursting_log.burst": {
+        "subtitle": "subtitles.drytwigs.block.bursting_log.burst",
+        "sounds": [f"{NS}:fire_burst1", f"{NS}:fire_burst2", f"{NS}:fire_burst3"],
+    },
+})
+write(f"{A}/particles/green_drip.json", {"textures": ["minecraft:drip_hang", "minecraft:drip_fall", "minecraft:drip_land"]})
 write(f"{A}/lang/en_us.json", {
     "block.drytwigs.thorns": "Thorns",
+    "block.drytwigs.bursting_thorns": "Bursting Thorns",
+    "block.drytwigs.bursting_log": "Bursting Log",
+    "entity.drytwigs.thorn_shard": "Thorn Shard",
+    "subtitles.drytwigs.block.bursting_log.burst": "Log bursts",
     "block.drytwigs.twig_bundle": "Twig Bundle",
     "block.drytwigs.brush_pile": "Brush Pile",
     "entity.drytwigs.ember": "Ember",
@@ -95,7 +124,6 @@ write(f"{A}/lang/en_us.json", {
     "drytwigs.configuration.twig_bundle": "Twig Bundle",
     "drytwigs.configuration.alertHostileMobs": "Alert Hostile Mobs",
     "drytwigs.configuration.alertRadius": "Alert Radius",
-    "drytwigs.configuration.sneakingAvoidsCrunch": "Sneaking Avoids Crunch",
     "drytwigs.configuration.nonPlayerCrunchAlerts": "Non-Player Crunch Alerts",
     "drytwigs.configuration.brush_pile_embers": "Brush Pile Embers",
     "drytwigs.configuration.chancePerFireTick": "Chance Per Fire Tick",
@@ -103,6 +131,15 @@ write(f"{A}/lang/en_us.json", {
     "drytwigs.configuration.igniteChance": "Ignite Chance",
     "drytwigs.configuration.launchSpeed": "Launch Speed",
     "drytwigs.configuration.livingWindStrength": "Living Wind Strength",
+    "drytwigs.configuration.entityBurnSeconds": "Entity Burn Seconds",
+    "drytwigs.configuration.burning_mobs": "Burning Mobs",
+    "drytwigs.configuration.immuneMobs": "Immune Mobs",
+    "drytwigs.configuration.bursting_thorns": "Bursting Thorns",
+    "drytwigs.configuration.shards": "Shards",
+    "drytwigs.configuration.shardDamage": "Shard Damage",
+    "drytwigs.configuration.bursting_log": "Bursting Log",
+    "drytwigs.configuration.minEmbers": "Min Embers",
+    "drytwigs.configuration.maxEmbers": "Max Embers",
 })
 
 # ---------- damage type ----------
@@ -111,33 +148,53 @@ write(f"{D}/{NS}/damage_type/thorns.json", {
 })
 
 # ---------- tags ----------
-write(f"{D}/{NS}/tags/block/tinder.json", {"values": [f"{NS}:thorns", f"{NS}:twig_bundle"]})
-write(f"{D}/minecraft/tags/block/mineable/axe.json", {"values": [f"{NS}:twig_bundle", f"{NS}:brush_pile", f"{NS}:thorns"]})
-write(f"{D}/minecraft/tags/block/sword_efficient.json", {"values": [f"{NS}:thorns"]})
+write(f"{D}/{NS}/tags/block/tinder.json", {"values": [f"{NS}:thorns", f"{NS}:bursting_thorns", f"{NS}:twig_bundle"]})
+write(f"{D}/minecraft/tags/block/mineable/axe.json", {"values": [
+    f"{NS}:twig_bundle", f"{NS}:brush_pile", f"{NS}:thorns", f"{NS}:bursting_thorns", f"{NS}:bursting_log"]})
+write(f"{D}/minecraft/tags/block/sword_efficient.json", {"values": [f"{NS}:thorns", f"{NS}:bursting_thorns"]})
+write(f"{D}/minecraft/tags/block/logs_that_burn.json", {"values": [f"{NS}:bursting_log"]})
+write(f"{D}/minecraft/tags/item/logs_that_burn.json", {"values": [f"{NS}:bursting_log"]})
+write(f"{D}/minecraft/tags/damage_type/no_knockback.json", {"values": [f"{NS}:thorns"]})
 
 # ---------- loot tables ----------
+SILK = {"condition": "minecraft:match_tool", "predicate": {"predicates": {"minecraft:enchantments": [
+    {"enchantments": "minecraft:silk_touch", "levels": {"min": 1}}]}}}
+SHEARS = {"condition": "neoforge:can_item_perform_ability", "ability": "shears_dig"}
 
 
-def simple_loot(name):
+def face_counts(block):
+    return [
+        *[{"function": "minecraft:set_count", "add": True, "count": 1, "conditions": [
+            {"condition": "minecraft:block_state_property", "block": f"{NS}:{block}", "properties": {f: "true"}}]}
+          for f in ["down", "up", "north", "south", "west", "east"]],
+        {"function": "minecraft:set_count", "add": True, "count": -1},
+    ]
+
+
+def self_or_sticks(name, sticks_min, sticks_max, self_conditions, multiface=False):
+    """The block itself with the right tool, otherwise a few sticks."""
+    self_entry = {"type": "minecraft:item", "name": f"{NS}:{name}",
+                  "conditions": [{"condition": "minecraft:any_of", "terms": self_conditions}]}
+    if multiface:
+        self_entry["functions"] = face_counts(name)
+    sticks = {"type": "minecraft:item", "name": "minecraft:stick", "functions": [
+        {"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": sticks_min, "max": sticks_max}},
+        {"function": "minecraft:explosion_decay"}]}
     return {"type": "minecraft:block", "pools": [{
         "rolls": 1, "bonus_rolls": 0,
-        "entries": [{"type": "minecraft:item", "name": f"{NS}:{name}"}],
-        "conditions": [{"condition": "minecraft:survives_explosion"}],
+        "entries": [{"type": "minecraft:alternatives", "children": [self_entry, sticks]}],
     }], "random_sequence": f"{NS}:blocks/{name}"}
 
 
-write(f"{D}/{NS}/loot_table/blocks/twig_bundle.json", simple_loot("twig_bundle"))
-write(f"{D}/{NS}/loot_table/blocks/brush_pile.json", simple_loot("brush_pile"))
-write(f"{D}/{NS}/loot_table/blocks/thorns.json", {"type": "minecraft:block", "pools": [{
+write(f"{D}/{NS}/loot_table/blocks/thorns.json", self_or_sticks("thorns", 0, 1, [SILK, SHEARS], multiface=True))
+write(f"{D}/{NS}/loot_table/blocks/bursting_thorns.json", self_or_sticks("bursting_thorns", 0, 1, [SILK], multiface=True))
+write(f"{D}/{NS}/loot_table/blocks/twig_bundle.json", self_or_sticks("twig_bundle", 1, 2, [SILK, SHEARS]))
+write(f"{D}/{NS}/loot_table/blocks/brush_pile.json", self_or_sticks("brush_pile", 2, 4, [SILK, SHEARS]))
+write(f"{D}/{NS}/loot_table/blocks/bursting_log.json", {"type": "minecraft:block", "pools": [{
     "rolls": 1, "bonus_rolls": 0,
-    "entries": [{"type": "minecraft:item", "name": f"{NS}:thorns", "functions": [
-        *[{"function": "minecraft:set_count", "add": True, "count": 1, "conditions": [
-            {"condition": "minecraft:block_state_property", "block": f"{NS}:thorns", "properties": {f: "true"}}]}
-          for f in ["down", "up", "north", "south", "west", "east"]],
-        {"function": "minecraft:set_count", "add": True, "count": -1},
-        {"function": "minecraft:explosion_decay"},
-    ]}],
-}], "random_sequence": f"{NS}:blocks/thorns"})
+    "entries": [{"type": "minecraft:item", "name": f"{NS}:bursting_log"}],
+    "conditions": [{"condition": "minecraft:survives_explosion"}],
+}], "random_sequence": f"{NS}:blocks/bursting_log"})
 
 # ---------- recipes ----------
 write(f"{D}/{NS}/recipe/thorns.json", {

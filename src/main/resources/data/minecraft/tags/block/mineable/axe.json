@@ -2,6 +2,8 @@
   "values": [
     "drytwigs:twig_bundle",
     "drytwigs:brush_pile",
-    "drytwigs:thorns"
+    "drytwigs:thorns",
+    "drytwigs:bursting_thorns",
+    "drytwigs:bursting_log"
   ]
 }

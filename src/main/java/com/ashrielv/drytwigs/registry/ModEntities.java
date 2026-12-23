@@ -2,6 +2,7 @@ package com.ashrielv.drytwigs.registry;
 
 import com.ashrielv.drytwigs.DryTwigs;
 import com.ashrielv.drytwigs.entity.EmberEntity;
+import com.ashrielv.drytwigs.entity.ThornShardEntity;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.damagesource.DamageType;
@@ -21,6 +22,14 @@ public final class ModEntities {
                     .fireImmune()
                     .noSave()
                     .build(DryTwigs.MODID + ":ember"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<ThornShardEntity>> THORN_SHARD = ENTITIES.register("thorn_shard",
+            () -> EntityType.Builder.<ThornShardEntity>of(ThornShardEntity::new, MobCategory.MISC)
+                    .sized(0.15F, 0.15F)
+                    .clientTrackingRange(4)
+                    .updateInterval(1)
+                    .noSave()
+                    .build(DryTwigs.MODID + ":thorn_shard"));
 
     public static final ResourceKey<DamageType> THORNS_DAMAGE = ResourceKey.create(Registries.DAMAGE_TYPE, DryTwigs.id("thorns"));
 

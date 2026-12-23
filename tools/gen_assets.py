@@ -120,18 +120,48 @@ def thorns(seed):
     return img, hooks, rnd
 
 
+HOOK = hexc("#3a2414")
+HOOK_TIP = hexc("#1f1209")
+
+
 def thorn_hook_texture():
-    img = Image.new("RGBA", (16, 16), hexc("#3a2414"))
+    """Two 3x3 hook sprites for the perpendicular thorn planes (transparent elsewhere).
+
+    Sprite A (u 0-3): for planes containing the outward (z) axis horizontally: stem runs left->right
+    (base -> tip) along the middle row and the tip curls up.
+    Sprite B (u 4-7): the same hook with the outward axis running top->bottom and the tip curling right.
+    """
+    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
     px = img.load()
-    for y in range(16):
-        for x in range(8, 16):
-            px[x, y] = hexc("#24160b")  # darker hooked tip
+    # A: row 1 is the stem, (2,0) the curled tip
+    for x in range(3):
+        px[x, 1] = HOOK
+    px[2, 1] = HOOK_TIP
+    px[2, 0] = HOOK_TIP
+    # B: column 1 is the stem, (2,2) the curled tip
+    for y in range(3):
+        px[5, y] = HOOK
+    px[5, 2] = HOOK_TIP
+    px[6, 2] = HOOK_TIP
+    return img
+
+
+def thorn_shard_texture():
+    """8x4 side view of a flying shard; tip at the right (+x in the renderer)."""
+    img = Image.new("RGBA", (8, 4), (0, 0, 0, 0))
+    px = img.load()
+    for x in range(1, 6):
+        px[x, 2] = hexc("#5e4229")
+    px[0, 1] = hexc("#7d5b39")
+    px[0, 3] = hexc("#7d5b39")
+    px[6, 2] = HOOK
+    px[7, 1] = HOOK_TIP
+    px[6, 1] = HOOK_TIP
     return img
 
 
 def thorns_model(hooks, rnd):
-    hook_faces_base = {f: {"uv": [0, 0, 1, 1], "texture": "#hook"} for f in ("east", "west", "up", "down", "south")}
-    hook_faces_tip = {f: {"uv": [8, 0, 9, 1], "texture": "#hook"} for f in ("north", "east", "west", "up", "down", "south")}
+    """Main lichen-style plane plus, per thorn, two crossed flat planes standing out from it."""
     elements = [{
         "from": [0, 0, 0.1], "to": [16, 16, 0.1], "shade": False,
         "faces": {
@@ -141,15 +171,23 @@ def thorns_model(hooks, rnd):
     }]
     for (u, v) in hooks:
         x0, y0 = u, 15 - v  # texture pixel (u, v) -> model coords on the south-facing side
-        depth = rnd.choice((2, 2, 3))
-        # stem: 1x1 px pointing straight out of the surface
-        elements.append({"from": [x0, y0, 0.1], "to": [x0 + 1, y0 + 1, depth], "faces": hook_faces_base})
-        # hooked tip: one pixel bent sideways at the end of the stem
-        dx, dy = rnd.choice(((0, 1), (0, -1), (1, 0), (-1, 0)))
-        tx, ty = x0 + dx, y0 + dy
-        if not (0 <= tx <= 15 and 0 <= ty <= 15):
-            tx, ty = x0 - dx, y0 - dy
-        elements.append({"from": [tx, ty, depth - 1], "to": [tx + 1, ty + 1, depth], "faces": hook_faces_tip})
+        depth = 3.1
+        flip = rnd.random() < 0.5  # vary which way each hook curls
+        # Vertical plane (YZ), at the middle of the thorn's pixel column. West sees base->tip left->right.
+        a_w = [0, 0, 3, 3] if not flip else [0, 3, 3, 0]
+        a_e = [3, 0, 0, 3] if not flip else [3, 3, 0, 0]
+        elements.append({
+            "from": [x0 + 0.5, y0 - 1, 0.1], "to": [x0 + 0.5, y0 + 2, depth],
+            "faces": {"west": {"uv": a_w, "texture": "#hook"}, "east": {"uv": a_e, "texture": "#hook"}},
+        })
+        # Horizontal plane (XZ), crossing the first. Up sees rows along +z (base at the top);
+        # down's v runs the other way, so its uv is flipped vertically to stay physically consistent.
+        b_up = [4, 0, 7, 3] if not flip else [7, 0, 4, 3]
+        b_dn = [4, 3, 7, 0] if not flip else [7, 3, 4, 0]
+        elements.append({
+            "from": [x0 - 1, y0 + 0.5, 0.1], "to": [x0 + 2, y0 + 0.5, depth],
+            "faces": {"up": {"uv": b_up, "texture": "#hook"}, "down": {"uv": b_dn, "texture": "#hook"}},
+        })
     return {
         "parent": "minecraft:block/block",
         "ambientocclusion": False,
@@ -170,6 +208,8 @@ def main():
     img, hooks, rnd = thorns(606)
     img.save(os.path.join(TEX, "thorns.png"))
     thorn_hook_texture().save(os.path.join(TEX, "thorn_hook.png"))
+    os.makedirs(os.path.join(ROOT, "textures", "entity"), exist_ok=True)
+    thorn_shard_texture().save(os.path.join(ROOT, "textures", "entity", "thorn_shard.png"))
     with open(os.path.join(MODELS, "thorns.json"), "w") as f:
         json.dump(thorns_model(hooks, rnd), f, indent=2)
     print("hooks:", hooks)

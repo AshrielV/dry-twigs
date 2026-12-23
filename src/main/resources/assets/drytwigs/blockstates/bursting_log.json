@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "drytwigs:block/bursting_log"
+    },
+    "axis=z": {
+      "model": "drytwigs:block/bursting_log_horizontal",
+      "x": 90
+    },
+    "axis=x": {
+      "model": "drytwigs:block/bursting_log_horizontal",
+      "x": 90,
+      "y": 90
+    }
+  }
+}

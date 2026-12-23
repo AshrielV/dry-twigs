@@ -11,11 +11,14 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MoverType;
+import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseFireBlock;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -63,6 +66,11 @@ public class EmberEntity extends Entity {
             }
         }
 
+        if (!level().isClientSide && hitEntity(v)) {
+            discard();
+            return;
+        }
+
         setDeltaMovement(v);
         move(MoverType.SELF, v);
         setDeltaMovement(getDeltaMovement().scale(DRAG));
@@ -86,6 +94,19 @@ public class EmberEntity extends Entity {
         if (++life > MAX_LIFE) {
             discard();
         }
+    }
+
+    /** Sets the first mob or player in the ember's path alight. Fire-immune ones are flown straight through. */
+    private boolean hitEntity(Vec3 v) {
+        int seconds = DryTwigsConfig.EMBER_ENTITY_BURN_SECONDS.get();
+        if (seconds <= 0) return false;
+        Vec3 start = position();
+        EntityHitResult hit = ProjectileUtil.getEntityHitResult(level(), this, start, start.add(v),
+                getBoundingBox().expandTowards(v).inflate(0.1),
+                e -> e instanceof LivingEntity && e.isAlive() && !e.isSpectator() && !e.fireImmune());
+        if (hit == null) return false;
+        hit.getEntity().igniteForSeconds(seconds);
+        return true;
     }
 
     private void land(ServerLevel level) {

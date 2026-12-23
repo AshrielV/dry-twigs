@@ -5,5 +5,13 @@
       "drytwigs:twig_crunch1",
       "drytwigs:twig_crunch2"
     ]
+  },
+  "block.bursting_log.burst": {
+    "subtitle": "subtitles.drytwigs.block.bursting_log.burst",
+    "sounds": [
+      "drytwigs:fire_burst1",
+      "drytwigs:fire_burst2",
+      "drytwigs:fire_burst3"
+    ]
   }
 }

@@ -20,19 +20,45 @@ Out of the box:
 
 ## Blocks
 
-- **Thorns**: a thin, non-solid briar placed face by face like glow lichen. It has tiny hooked wooden thorns
-  sticking out of its surface. Anything that moves through it gets pricked, like a sweet berry bush, but only
-  near the faces that carry thorns. It is flammable, and breaking it crunches.
-- **Twig Bundle**: a slab-height mess of sticks. The first mob to walk on it crunches it flat to snow-layer
-  height with a loud *snap*. If that mob is a player, every hostile mob within 32 blocks is alerted to them:
-  - Mobs close enough to track the player target them.
-  - Mobs further away head for the spot.
-  - Brain-driven mobs (piglins, hoglins and so on) walk toward the noise.
-  - Neutral mobs are left alone.
-  - Sculk sensors hear it too.
+- **Thorns**: a thin, non-solid briar placed face by face like glow lichen. Tiny hooked thorns, drawn as
+  little flat planes, stand out from its surface.
+  - Anything moving through it is slowed and pricked like a sweet berry bush, but with no knockback, and only
+    near the faces that carry thorns.
+  - Pathfinding mobs route around it.
+  - Spiders and cave spiders are immune by default (configurable).
+- **Bursting Thorns**: looks exactly like thorns, apart from a rare, slow green drip from its front.
+  - A block update next to it, or breaking it, makes it spray tiny thorn shards away from its surface.
+  - The shards arc out 6–7 blocks on flat ground and prick what they hit. They lodge in the ground for a
+    moment, then vanish.
+  - Bursting spends it, leaving ordinary thorns behind. Neighbouring bursting thorns can set each other off.
+  - It can't be crafted. Silk touch collects it without a burst.
+- **Twig Bundle**: a slab-height mess of sticks.
+  - The first mob to walk on it crunches it flat to snow-layer height with a loud *snap*. After that it can
+    be walked through.
+  - If a player crunched it, every hostile mob within 32 blocks is alerted to them.
+  - Sneaking players don't crunch it. Neither does anything Bane of Arthropods affects (the
+    `#minecraft:sensitive_to_bane_of_arthropods` tag), so other mods' arthropods tread quietly too.
+  - Mobs path around it like magma: it costs them a lot, but they'll still cross it if there is no other way.
+  - **Leaf disguise:** right-click it with any leaves to cover it in that leaf texture (biome-tinted). A
+    disguised bundle isn't avoided. When it collapses, the leaves go flying and are gone.
 - **Brush Pile**: a full block of the same stuff. It softens falls like a hay bale and is very flammable.
-  While it burns, it spits glowing lava embers out of its top, and **a new fire starts wherever each ember
-  lands**.
+  While it burns, it spits glowing lava embers out of its top.
+  - A new fire starts wherever each ember lands.
+  - An ember that hits a mob or player sets it on fire, unless it's fire-immune.
+- **Bursting Log**: a smouldering log with a slowly pulsing side texture. When broken or burned, it bursts
+  with a crack and flings 4–8 embers in every direction. It can't be crafted.
+
+### Burning mobs
+
+Burning mobs (never players) have a small chance each tick to set the ground under them alight.
+
+- By default: every hostile mob in the Nether.
+- Which mobs, which dimensions and the chance are configurable.
+
+### Drops
+
+Thorns, twig bundles and brush piles drop a few sticks unless broken with shears or silk touch. Bursting
+thorns need silk touch.
 
 ### Recipes
 
@@ -92,15 +118,34 @@ rules = [
 To give the brush pile the tinder treatment, add it to the `drytwigs:tinder` block tag with a datapack, or
 add a rule for `drytwigs:brush_pile`.
 
+Burning-mob rules use the same idea, with the format `mobs | dimensions | chance_per_tick`.
+
+- `mobs` can be:
+  - `hostile` (any monster)
+  - `*` (any mob)
+  - `#namespace:tag` (an entity type tag)
+  - `@namespace` or `namespace:*` (every mob from a mod)
+  - `namespace:entity` (a single mob)
+- The default rule is:
+
+```toml
+rules = ["hostile | minecraft:the_nether | 0.01"]
+```
+
+Thorn immunity (`thorns.immuneMobs`) takes the same mob entries. The default is spiders and cave spiders.
+
 Other options:
 
 - Thorn damage.
+- Shard count and damage.
 - Twig bundle alerts:
   - on/off
   - radius
-  - whether sneaking avoids the crunch
   - whether non-player mobs crunching it also send hostiles to investigate
-- Ember chance, count, launch speed and ignite chance.
+- Ember options:
+  - chance, count, launch speed and ignite chance
+  - how long they set mobs on fire for
+- How many embers a bursting log throws.
 
 Embers respect the `doFireTick` gamerule and rain.
 

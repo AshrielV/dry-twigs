@@ -1,6 +1,10 @@
 package com.ashrielv.drytwigs;
 
 import com.ashrielv.drytwigs.config.DryTwigsConfig;
+import com.ashrielv.drytwigs.config.MobRules;
+import com.ashrielv.drytwigs.event.BurningMobGroundFire;
+import com.ashrielv.drytwigs.registry.ModBlockEntities;
+import com.ashrielv.drytwigs.registry.ModParticles;
 import com.ashrielv.drytwigs.fire.FireRules;
 import com.ashrielv.drytwigs.registry.ModBlocks;
 import com.ashrielv.drytwigs.registry.ModEntities;
@@ -29,13 +33,19 @@ public final class DryTwigs {
         ModItems.ITEMS.register(modBus);
         ModSounds.SOUNDS.register(modBus);
         ModEntities.ENTITIES.register(modBus);
+        ModBlockEntities.BLOCK_ENTITIES.register(modBus);
+        ModParticles.PARTICLES.register(modBus);
 
         container.registerConfig(ModConfig.Type.COMMON, DryTwigsConfig.SPEC);
         modBus.addListener(ModConfigEvent.Loading.class, e -> onConfig(e.getConfig()));
         modBus.addListener(ModConfigEvent.Reloading.class, e -> onConfig(e.getConfig()));
         modBus.addListener(DryTwigs::addCreative);
 
-        NeoForge.EVENT_BUS.addListener(TagsUpdatedEvent.class, e -> FireRules.invalidate());
+        NeoForge.EVENT_BUS.addListener(TagsUpdatedEvent.class, e -> {
+            FireRules.invalidate();
+            MobRules.invalidate();
+        });
+        NeoForge.EVENT_BUS.addListener(BurningMobGroundFire::onEntityTick);
     }
 
     public static ResourceLocation id(String path) {
@@ -45,12 +55,15 @@ public final class DryTwigs {
     private static void onConfig(ModConfig config) {
         if (config.getSpec() == DryTwigsConfig.SPEC) {
             FireRules.reload();
+            MobRules.reload();
         }
     }
 
     private static void addCreative(BuildCreativeModeTabContentsEvent event) {
         if (event.getTabKey() == CreativeModeTabs.NATURAL_BLOCKS) {
             event.accept(ModItems.THORNS.get());
+            event.accept(ModItems.BURSTING_THORNS.get());
+            event.accept(ModItems.BURSTING_LOG.get());
             event.accept(ModItems.TWIG_BUNDLE.get());
             event.accept(ModItems.BRUSH_PILE.get());
         }

@@ -6,100 +6,145 @@
       "bonus_rolls": 0,
       "entries": [
         {
-          "type": "minecraft:item",
-          "name": "drytwigs:thorns",
-          "functions": [
+          "type": "minecraft:alternatives",
+          "children": [
             {
-              "function": "minecraft:set_count",
-              "add": true,
-              "count": 1,
+              "type": "minecraft:item",
+              "name": "drytwigs:thorns",
               "conditions": [
                 {
-                  "condition": "minecraft:block_state_property",
-                  "block": "drytwigs:thorns",
-                  "properties": {
-                    "down": "true"
-                  }
+                  "condition": "minecraft:any_of",
+                  "terms": [
+                    {
+                      "condition": "minecraft:match_tool",
+                      "predicate": {
+                        "predicates": {
+                          "minecraft:enchantments": [
+                            {
+                              "enchantments": "minecraft:silk_touch",
+                              "levels": {
+                                "min": 1
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "condition": "neoforge:can_item_perform_ability",
+                      "ability": "shears_dig"
+                    }
+                  ]
+                }
+              ],
+              "functions": [
+                {
+                  "function": "minecraft:set_count",
+                  "add": true,
+                  "count": 1,
+                  "conditions": [
+                    {
+                      "condition": "minecraft:block_state_property",
+                      "block": "drytwigs:thorns",
+                      "properties": {
+                        "down": "true"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "function": "minecraft:set_count",
+                  "add": true,
+                  "count": 1,
+                  "conditions": [
+                    {
+                      "condition": "minecraft:block_state_property",
+                      "block": "drytwigs:thorns",
+                      "properties": {
+                        "up": "true"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "function": "minecraft:set_count",
+                  "add": true,
+                  "count": 1,
+                  "conditions": [
+                    {
+                      "condition": "minecraft:block_state_property",
+                      "block": "drytwigs:thorns",
+                      "properties": {
+                        "north": "true"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "function": "minecraft:set_count",
+                  "add": true,
+                  "count": 1,
+                  "conditions": [
+                    {
+                      "condition": "minecraft:block_state_property",
+                      "block": "drytwigs:thorns",
+                      "properties": {
+                        "south": "true"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "function": "minecraft:set_count",
+                  "add": true,
+                  "count": 1,
+                  "conditions": [
+                    {
+                      "condition": "minecraft:block_state_property",
+                      "block": "drytwigs:thorns",
+                      "properties": {
+                        "west": "true"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "function": "minecraft:set_count",
+                  "add": true,
+                  "count": 1,
+                  "conditions": [
+                    {
+                      "condition": "minecraft:block_state_property",
+                      "block": "drytwigs:thorns",
+                      "properties": {
+                        "east": "true"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "function": "minecraft:set_count",
+                  "add": true,
+                  "count": -1
                 }
               ]
             },
             {
-              "function": "minecraft:set_count",
-              "add": true,
-              "count": 1,
-              "conditions": [
+              "type": "minecraft:item",
+              "name": "minecraft:stick",
+              "functions": [
                 {
-                  "condition": "minecraft:block_state_property",
-                  "block": "drytwigs:thorns",
-                  "properties": {
-                    "up": "true"
+                  "function": "minecraft:set_count",
+                  "count": {
+                    "type": "minecraft:uniform",
+                    "min": 0,
+                    "max": 1
                   }
+                },
+                {
+                  "function": "minecraft:explosion_decay"
                 }
               ]
-            },
-            {
-              "function": "minecraft:set_count",
-              "add": true,
-              "count": 1,
-              "conditions": [
-                {
-                  "condition": "minecraft:block_state_property",
-                  "block": "drytwigs:thorns",
-                  "properties": {
-                    "north": "true"
-                  }
-                }
-              ]
-            },
-            {
-              "function": "minecraft:set_count",
-              "add": true,
-              "count": 1,
-              "conditions": [
-                {
-                  "condition": "minecraft:block_state_property",
-                  "block": "drytwigs:thorns",
-                  "properties": {
-                    "south": "true"
-                  }
-                }
-              ]
-            },
-            {
-              "function": "minecraft:set_count",
-              "add": true,
-              "count": 1,
-              "conditions": [
-                {
-                  "condition": "minecraft:block_state_property",
-                  "block": "drytwigs:thorns",
-                  "properties": {
-                    "west": "true"
-                  }
-                }
-              ]
-            },
-            {
-              "function": "minecraft:set_count",
-              "add": true,
-              "count": 1,
-              "conditions": [
-                {
-                  "condition": "minecraft:block_state_property",
-                  "block": "drytwigs:thorns",
-                  "properties": {
-                    "east": "true"
-                  }
-                }
-              ]
-            },
-            {
-              "function": "minecraft:set_count",
-              "add": true,
-              "count": -1
-            },
-            {
-              "function": "minecraft:explosion_decay"
             }
           ]
         }

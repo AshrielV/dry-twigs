@@ -1,5 +1,9 @@
 {
   "block.drytwigs.thorns": "Thorns",
+  "block.drytwigs.bursting_thorns": "Bursting Thorns",
+  "block.drytwigs.bursting_log": "Bursting Log",
+  "entity.drytwigs.thorn_shard": "Thorn Shard",
+  "subtitles.drytwigs.block.bursting_log.burst": "Log bursts",
   "block.drytwigs.twig_bundle": "Twig Bundle",
   "block.drytwigs.brush_pile": "Brush Pile",
   "entity.drytwigs.ember": "Ember",
@@ -15,12 +19,20 @@
   "drytwigs.configuration.twig_bundle": "Twig Bundle",
   "drytwigs.configuration.alertHostileMobs": "Alert Hostile Mobs",
   "drytwigs.configuration.alertRadius": "Alert Radius",
-  "drytwigs.configuration.sneakingAvoidsCrunch": "Sneaking Avoids Crunch",
   "drytwigs.configuration.nonPlayerCrunchAlerts": "Non-Player Crunch Alerts",
   "drytwigs.configuration.brush_pile_embers": "Brush Pile Embers",
   "drytwigs.configuration.chancePerFireTick": "Chance Per Fire Tick",
   "drytwigs.configuration.maxPerFireTick": "Max Per Fire Tick",
   "drytwigs.configuration.igniteChance": "Ignite Chance",
   "drytwigs.configuration.launchSpeed": "Launch Speed",
-  "drytwigs.configuration.livingWindStrength": "Living Wind Strength"
+  "drytwigs.configuration.livingWindStrength": "Living Wind Strength",
+  "drytwigs.configuration.entityBurnSeconds": "Entity Burn Seconds",
+  "drytwigs.configuration.burning_mobs": "Burning Mobs",
+  "drytwigs.configuration.immuneMobs": "Immune Mobs",
+  "drytwigs.configuration.bursting_thorns": "Bursting Thorns",
+  "drytwigs.configuration.shards": "Shards",
+  "drytwigs.configuration.shardDamage": "Shard Damage",
+  "drytwigs.configuration.bursting_log": "Bursting Log",
+  "drytwigs.configuration.minEmbers": "Min Embers",
+  "drytwigs.configuration.maxEmbers": "Max Embers"
 }

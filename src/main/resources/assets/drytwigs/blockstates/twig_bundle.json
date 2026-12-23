@@ -1,9 +1,15 @@
 {
   "variants": {
-    "crunched=false": {
+    "crunched=false,leafy=false": {
       "model": "drytwigs:block/twig_bundle"
     },
-    "crunched=true": {
+    "crunched=false,leafy=true": {
+      "model": "drytwigs:block/twig_bundle"
+    },
+    "crunched=true,leafy=false": {
+      "model": "drytwigs:block/twig_bundle_crunched"
+    },
+    "crunched=true,leafy=true": {
       "model": "drytwigs:block/twig_bundle_crunched"
     }
   }
