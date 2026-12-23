@@ -1,13 +1,16 @@
 package com.ashrielv.drytwigs.block;
 
 import com.ashrielv.drytwigs.DryTwigs;
+import com.ashrielv.drytwigs.registry.ModParticles;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.tags.TagKey;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.FlowerBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -42,5 +45,26 @@ public class CrackleFlowerBlock extends FlowerBlock {
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         Vec3 offset = state.getOffset(level, pos);
         return FLOWER_SHAPE.move(offset.x, offset.y, offset.z);
+    }
+
+    @Override
+    public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
+        shedAsh(level, pos, state.getOffset(level, pos), random);
+    }
+
+    /** Now and then, lets a fleck of ash go from the flower's head, drifting up and outwards. Also used by the potted flower. */
+    static void shedAsh(Level level, BlockPos pos, Vec3 offset, RandomSource random) {
+        if (random.nextInt(4) != 0) return;
+        double angle = random.nextDouble() * Math.PI * 2;
+        double outX = Math.cos(angle);
+        double outZ = Math.sin(angle);
+        double fromCentre = 0.1 + random.nextDouble() * 0.15;
+        double outward = 0.005 + random.nextDouble() * 0.007;
+        double upward = 0.012 + random.nextDouble() * 0.01;
+        level.addParticle(ModParticles.CRACKLE_ASH.get(),
+                pos.getX() + 0.5 + offset.x + outX * fromCentre,
+                pos.getY() + 0.65 + random.nextDouble() * 0.3,
+                pos.getZ() + 0.5 + offset.z + outZ * fromCentre,
+                outX * outward, upward, outZ * outward);
     }
 }

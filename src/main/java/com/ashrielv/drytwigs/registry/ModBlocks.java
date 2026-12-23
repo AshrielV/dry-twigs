@@ -5,6 +5,7 @@ import com.ashrielv.drytwigs.block.BrushPileBlock;
 import com.ashrielv.drytwigs.block.BurstingLogBlock;
 import com.ashrielv.drytwigs.block.BurstingThornsBlock;
 import com.ashrielv.drytwigs.block.CrackleFlowerBlock;
+import com.ashrielv.drytwigs.block.PottedCrackleFlowerBlock;
 import com.ashrielv.drytwigs.block.ThornsBlock;
 import com.ashrielv.drytwigs.block.TwigBundleBlock;
 import net.minecraft.world.level.block.SoundType;
@@ -75,6 +76,14 @@ public final class ModBlocks {
                     .sound(ModSounds.TWIGS_SOUND)
                     .offsetType(BlockBehaviour.OffsetType.XZ)
                     .pushReaction(PushReaction.DESTROY)));
+
+    public static final DeferredBlock<PottedCrackleFlowerBlock> POTTED_CRACKLE_FLOWER = BLOCKS.register("potted_crackle_flower",
+            () -> new PottedCrackleFlowerBlock(
+                    BlockBehaviour.Properties.of()
+                            .instabreak()
+                            .noOcclusion()
+                            .lightLevel(state -> 7)
+                            .pushReaction(PushReaction.DESTROY)));
 
     private ModBlocks() {}
 }

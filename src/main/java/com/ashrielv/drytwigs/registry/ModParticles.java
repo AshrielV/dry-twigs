@@ -14,5 +14,9 @@ public final class ModParticles {
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> GREEN_DRIP =
             PARTICLES.register("green_drip", () -> new SimpleParticleType(false));
 
+    /** The flecks of white ash that drift off crackle flowers. */
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> CRACKLE_ASH =
+            PARTICLES.register("crackle_ash", () -> new SimpleParticleType(false));
+
     private ModParticles() {}
 }

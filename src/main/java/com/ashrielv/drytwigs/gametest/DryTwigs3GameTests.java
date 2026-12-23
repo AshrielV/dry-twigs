@@ -13,17 +13,22 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.ComposterBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.level.ChunkEvent;
 import net.neoforged.neoforge.gametest.GameTestHolder;
@@ -77,6 +82,33 @@ public final class DryTwigs3GameTests {
         ItemStack stew = level.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, stewGrid, level)
                 .map(r -> r.value().assemble(stewGrid, level.registryAccess())).orElse(ItemStack.EMPTY);
         helper.assertTrue(stew.is(Items.SUSPICIOUS_STEW), "should work in suspicious stew, got " + stew);
+        helper.succeed();
+    }
+
+    @GameTest(template = PLATFORM)
+    public static void crackleFlowerFitsInPotsAndComposters(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos rel = new BlockPos(4, 2, 4);
+        BlockPos pos = helper.absolutePos(rel);
+        helper.setBlock(rel, Blocks.FLOWER_POT);
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        ItemStack flowers = new ItemStack(ModItems.CRACKLE_FLOWER.get(), 2);
+        player.setItemInHand(InteractionHand.MAIN_HAND, flowers);
+        BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false);
+        level.getBlockState(pos).useItemOn(flowers, level, player, InteractionHand.MAIN_HAND, hit);
+        helper.assertBlockPresent(ModBlocks.POTTED_CRACKLE_FLOWER.get(), rel);
+        helper.assertTrue(flowers.getCount() == 1, "potting should use up one flower");
+        BlockState potted = level.getBlockState(pos);
+        helper.assertTrue(potted.getLightEmission(level, pos) == 7 && potted.is(BlockTags.FLOWER_POTS), "potted light and tag");
+        List<ItemStack> drops = Block.getDrops(potted, level, pos, null);
+        helper.assertTrue(drops.size() == 2 && drops.stream().anyMatch(s -> s.is(Items.FLOWER_POT))
+                && drops.stream().anyMatch(s -> s.is(ModItems.CRACKLE_FLOWER.get())), "potted drops " + drops);
+        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        potted.useWithoutItem(level, player, hit);
+        helper.assertBlockPresent(Blocks.FLOWER_POT, rel);
+        helper.assertTrue(player.getInventory().countItem(ModItems.CRACKLE_FLOWER.get()) == 1, "flower should come back out of the pot");
+
+        helper.assertTrue(ComposterBlock.getValue(flowers) == ComposterBlock.getValue(new ItemStack(Items.POPPY)), "composts like a poppy");
         helper.succeed();
     }
 

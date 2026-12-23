@@ -50,13 +50,14 @@ Out of the box:
   with a crack and flings 4–8 embers in every direction. It can't be crafted.
 
 - **Crackle Flower**: a papery, yellow-stained rose on a brown woody stem.
-  - It gives off light level 7.
+  - It gives off light level 7 and sheds the odd fleck of white ash, which drifts slowly up and away.
   - It doesn't burn, and neither does its item: a dropped flower survives fire. Lava still destroys it.
   - It grows on solid stone and dirt type blocks, logs and brush piles (the `#drytwigs:crackle_flower_ground` tag).
   - Dropped on any of those, it plants itself again after lying still for a moment (1.5 seconds). A dropped
     stack plants one flower; the rest stay as items.
   - It burns like coal in a furnace, and one flower and a stick make four torches.
-  - It counts as a small flower: bees like it, and in suspicious stew it gives fire resistance.
+  - It counts as a small flower: bees like it, and in suspicious stew it gives fire resistance. It can also be
+    composted, or put in a flower pot, where it keeps its glow and its ash.
 
 ### Spore blossoms
 

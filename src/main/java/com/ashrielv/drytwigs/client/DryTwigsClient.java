@@ -22,7 +22,9 @@ public final class DryTwigsClient {
             e.registerEntityRenderer(ModEntities.THORN_SHARD.get(), ThornShardRenderer::new);
             e.registerBlockEntityRenderer(ModBlockEntities.LEAFY_TWIG_BUNDLE.get(), LeafyTwigBundleRenderer::new);
         });
-        modBus.addListener(RegisterParticleProvidersEvent.class,
-                e -> e.registerSpriteSet(ModParticles.GREEN_DRIP.get(), GreenDripParticle.Provider::new));
+        modBus.addListener(RegisterParticleProvidersEvent.class, e -> {
+            e.registerSpriteSet(ModParticles.GREEN_DRIP.get(), GreenDripParticle.Provider::new);
+            e.registerSpriteSet(ModParticles.CRACKLE_ASH.get(), CrackleAshParticle.Provider::new);
+        });
     }
 }

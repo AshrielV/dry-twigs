@@ -14,11 +14,14 @@ import com.ashrielv.drytwigs.registry.ModSounds;
 import com.mojang.logging.LogUtils;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.CreativeModeTabs;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.FlowerPotBlock;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.fml.event.config.ModConfigEvent;
+import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.event.TagsUpdatedEvent;
@@ -41,6 +44,8 @@ public final class DryTwigs {
         modBus.addListener(ModConfigEvent.Loading.class, e -> onConfig(e.getConfig()));
         modBus.addListener(ModConfigEvent.Reloading.class, e -> onConfig(e.getConfig()));
         modBus.addListener(DryTwigs::addCreative);
+        modBus.addListener(FMLCommonSetupEvent.class, e -> e.enqueueWork(() ->
+                ((FlowerPotBlock) Blocks.FLOWER_POT).addPlant(ModBlocks.CRACKLE_FLOWER.getId(), ModBlocks.POTTED_CRACKLE_FLOWER)));
 
         NeoForge.EVENT_BUS.addListener(TagsUpdatedEvent.class, e -> {
             FireRules.invalidate();
