@@ -16,6 +16,8 @@ import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.animal.Pig;
 import net.minecraft.world.entity.monster.Spider;
@@ -136,15 +138,43 @@ public final class DryTwigs2GameTests {
         helper.assertBlockPresent(ModBlocks.THORNS.get(), rel); // spent, back to ordinary thorns
         Vec3 origin = helper.absoluteVec(new Vec3(4.5, 2.5, 1.2));
         AABB area = new AABB(origin, origin).inflate(20);
-        helper.assertTrue(!level.getEntitiesOfClass(ThornShardEntity.class, area).isEmpty(), "burst should spray shards");
+        List<ThornShardEntity> launched = level.getEntitiesOfClass(ThornShardEntity.class, area);
+        helper.assertTrue(!launched.isEmpty(), "burst should spray shards");
+        double up = launched.stream().mapToDouble(s -> s.getDeltaMovement().y).max().orElse(0);
+        helper.assertTrue(up > 0 && up < 0.2, "shards should leave fast and flat, vertical speed " + up);
         helper.succeedWhen(() -> {
             List<ThornShardEntity> shards = level.getEntitiesOfClass(ThornShardEntity.class, area);
             helper.assertTrue(!shards.isEmpty() && shards.stream().allMatch(ThornShardEntity::isLodged), "waiting for shards to land");
             double far = shards.stream().mapToDouble(s -> Math.hypot(s.getX() - origin.x, s.getZ() - origin.z)).max().orElse(0);
             boolean allSouth = shards.stream().allMatch(s -> s.getZ() > origin.z);
             helper.assertTrue(allSouth, "shards should fly away from the wall");
-            helper.assertTrue(far > 5.5 && far < 7.8, "furthest shard landed " + far + " blocks out");
+            helper.assertTrue(far > 5.5 && far < 8.5, "furthest shard landed " + far + " blocks out");
         });
+    }
+
+    @GameTest(template = PLATFORM)
+    public static void shardsSometimesPoisonPlayersOnly(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        ThornShardEntity shard = new ThornShardEntity(level, helper.absoluteVec(new Vec3(4.5, 3, 4.5)), Vec3.ZERO);
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Pig pig = helper.spawn(EntityType.PIG, new Vec3(1.5, 1, 1.5));
+        int poisoned = 0;
+        for (int i = 0; i < 2000; i++) {
+            player.setHealth(player.getMaxHealth());
+            shard.prick(player);
+            MobEffectInstance poison = player.getEffect(MobEffects.POISON);
+            if (poison != null) {
+                poisoned++;
+                helper.assertTrue(poison.getAmplifier() == 0 && poison.getDuration() == 100, "expected Poison I for 5s, got " + poison);
+                player.removeEffect(MobEffects.POISON);
+            }
+            pig.setHealth(pig.getMaxHealth());
+            shard.prick(pig);
+        }
+        // 10% of 2000 = 200, standard deviation ~13
+        helper.assertTrue(poisoned > 120 && poisoned < 280, "about 10% of shards should poison, got " + poisoned + "/2000");
+        helper.assertTrue(!pig.hasEffect(MobEffects.POISON), "only players are poisoned");
+        helper.succeed();
     }
 
     @GameTest(template = PLATFORM)

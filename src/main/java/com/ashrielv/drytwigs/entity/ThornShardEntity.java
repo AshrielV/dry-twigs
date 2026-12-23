@@ -8,9 +8,12 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.util.Mth;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
@@ -25,6 +28,7 @@ public class ThornShardEntity extends Entity {
     private static final double GRAVITY = 0.05;
     private static final double DRAG = 0.99;
     private static final int MAX_FLIGHT = 100;
+    private static final int POISON_TICKS = 5 * 20;
 
     private int lodgedTicks;
     private int lodgeTime;
@@ -81,11 +85,7 @@ public class ThornShardEntity extends Entity {
                     getBoundingBox().expandTowards(v).inflate(0.3),
                     e -> e instanceof LivingEntity && e.isAlive() && !e.isSpectator());
             if (entityHit != null) {
-                Entity target = entityHit.getEntity();
-                float damage = DryTwigsConfig.BURST_DAMAGE.get().floatValue();
-                if (damage > 0 && !MobRules.isThornImmune(target)) {
-                    target.hurt(level().damageSources().source(ModEntities.THORNS_DAMAGE), damage);
-                }
+                prick(entityHit.getEntity());
                 discard();
                 return;
             }
@@ -106,6 +106,20 @@ public class ThornShardEntity extends Entity {
         faceAlong(next);
         if (isInWater() || isInLava() || tickCount > MAX_FLIGHT) {
             if (!level().isClientSide) discard();
+        }
+    }
+
+    /** Hurts whatever the shard hit; each shard that hits a player also has a small chance to poison them. */
+    public void prick(Entity target) {
+        if (MobRules.isThornImmune(target)) return;
+        float damage = DryTwigsConfig.BURST_DAMAGE.get().floatValue();
+        if (damage > 0) {
+            target.hurt(level().damageSources().source(ModEntities.THORNS_DAMAGE), damage);
+        }
+        // Rolled per shard, even if the hit itself landed inside the brief invulnerability after another shard.
+        if (target instanceof Player player && player.isAlive() && !player.isCreative()
+                && random.nextDouble() < DryTwigsConfig.BURST_POISON_CHANCE.get()) {
+            player.addEffect(new MobEffectInstance(MobEffects.POISON, POISON_TICKS, 0));
         }
     }
 

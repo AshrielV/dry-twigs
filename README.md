@@ -28,7 +28,8 @@ Out of the box:
   - Spiders and cave spiders are immune by default (configurable).
 - **Bursting Thorns**: looks exactly like thorns, apart from a rare, slow green drip from its front.
   - A block update next to it, or breaking it, makes it spray tiny thorn shards away from its surface.
-  - The shards arc out 6–7 blocks on flat ground and prick what they hit. They lodge in the ground for a
+  - The shards fly out low and fast, 6–7 blocks on flat ground, and prick what they hit. Each one that hits a
+    player has a small chance (10% by default) to give them Poison I for 5 seconds. They lodge in the ground for a
     moment, then vanish.
   - Bursting spends it, leaving ordinary thorns behind. Neighbouring bursting thorns can set each other off.
   - It can't be crafted. Silk touch collects it without a burst.
@@ -137,7 +138,7 @@ Thorn immunity (`thorns.immuneMobs`) takes the same mob entries. The default is 
 Other options:
 
 - Thorn damage.
-- Shard count and damage.
+- Shard count, damage and poison chance.
 - Twig bundle alerts:
   - on/off
   - radius

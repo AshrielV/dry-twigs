@@ -33,8 +33,8 @@ import net.minecraft.world.phys.Vec3;
 public class BurstingThornsBlock extends ThornsBlock {
     public static final MapCodec<BurstingThornsBlock> CODEC = simpleCodec(BurstingThornsBlock::new);
 
-    /** Shards leave at ~0.6 b/t, 30-45 degrees up: that lands 6-7 blocks out on flat ground. */
-    private static final double SHARD_SPEED = 0.6;
+    /** Shards leave fast and flat (~0.75 b/t, 10-17 degrees up): they rise under a block and land 6-7 blocks out on flat ground. */
+    private static final double SHARD_SPEED = 0.75;
 
     @Nullable private static Level silkLevel;
     @Nullable private static BlockPos silkPos;
@@ -109,14 +109,14 @@ public class BurstingThornsBlock extends ThornsBlock {
                 double speed = SHARD_SPEED * (0.95 + random.nextDouble() * 0.1);
                 if (out.getAxis().isHorizontal()) {
                     yaw = Math.atan2(out.getStepZ(), out.getStepX()) + (random.nextDouble() - 0.5) * Math.toRadians(100);
-                    pitch = Math.toRadians(30 + random.nextDouble() * 15);
+                    pitch = Math.toRadians(10 + random.nextDouble() * 4);
                 } else if (out == Direction.UP) { // lying on the floor: fountain out all round
                     yaw = random.nextDouble() * Math.PI * 2;
-                    pitch = Math.toRadians(35 + random.nextDouble() * 15);
+                    pitch = Math.toRadians(13 + random.nextDouble() * 4);
                 } else { // hanging from a ceiling: rain down and out
                     yaw = random.nextDouble() * Math.PI * 2;
-                    pitch = -Math.toRadians(10 + random.nextDouble() * 30);
-                    speed *= 0.7;
+                    pitch = -Math.toRadians(5 + random.nextDouble() * 15);
+                    speed *= 0.56;
                 }
                 double h = Math.cos(pitch) * speed;
                 Vec3 v = new Vec3(Math.cos(yaw) * h, Math.sin(pitch) * speed, Math.sin(yaw) * h);

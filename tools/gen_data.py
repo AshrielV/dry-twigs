@@ -137,6 +137,7 @@ write(f"{A}/lang/en_us.json", {
     "drytwigs.configuration.bursting_thorns": "Bursting Thorns",
     "drytwigs.configuration.shards": "Shards",
     "drytwigs.configuration.shardDamage": "Shard Damage",
+    "drytwigs.configuration.poisonChance": "Poison Chance",
     "drytwigs.configuration.bursting_log": "Bursting Log",
     "drytwigs.configuration.minEmbers": "Min Embers",
     "drytwigs.configuration.maxEmbers": "Max Embers",

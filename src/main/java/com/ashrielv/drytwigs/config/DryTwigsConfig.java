@@ -18,6 +18,7 @@ public final class DryTwigsConfig {
 
     public static final ModConfigSpec.IntValue BURST_SHARDS;
     public static final ModConfigSpec.DoubleValue BURST_DAMAGE;
+    public static final ModConfigSpec.DoubleValue BURST_POISON_CHANCE;
 
     public static final ModConfigSpec.BooleanValue ALERT_ENABLED;
     public static final ModConfigSpec.IntValue ALERT_RADIUS;
@@ -91,6 +92,8 @@ public final class DryTwigsConfig {
                 .defineInRange("shards", 12, 1, 64);
         BURST_DAMAGE = b.comment("Damage per shard hit.")
                 .defineInRange("shardDamage", 2.0, 0.0, 100.0);
+        BURST_POISON_CHANCE = b.comment("Chance, rolled for each shard that hits a player, to give them Poison I for 5 seconds. 0 disables it.")
+                .defineInRange("poisonChance", 0.1, 0.0, 1.0);
         b.pop();
 
         b.push("twig_bundle");
