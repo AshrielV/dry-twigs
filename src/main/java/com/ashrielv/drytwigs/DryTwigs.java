@@ -6,6 +6,7 @@ import com.ashrielv.drytwigs.event.BurningMobGroundFire;
 import com.ashrielv.drytwigs.registry.ModBlockEntities;
 import com.ashrielv.drytwigs.registry.ModParticles;
 import com.ashrielv.drytwigs.fire.FireRules;
+import com.ashrielv.drytwigs.fire.SporeBlossomWard;
 import com.ashrielv.drytwigs.registry.ModBlocks;
 import com.ashrielv.drytwigs.registry.ModEntities;
 import com.ashrielv.drytwigs.registry.ModItems;
@@ -46,6 +47,10 @@ public final class DryTwigs {
             MobRules.invalidate();
         });
         NeoForge.EVENT_BUS.addListener(BurningMobGroundFire::onEntityTick);
+        NeoForge.EVENT_BUS.addListener(SporeBlossomWard::onChunkLoad);
+        NeoForge.EVENT_BUS.addListener(SporeBlossomWard::onChunkUnload);
+        NeoForge.EVENT_BUS.addListener(SporeBlossomWard::onLevelUnload);
+        NeoForge.EVENT_BUS.addListener(SporeBlossomWard::onLevelTick);
     }
 
     public static ResourceLocation id(String path) {
@@ -66,6 +71,7 @@ public final class DryTwigs {
             event.accept(ModItems.BURSTING_LOG.get());
             event.accept(ModItems.TWIG_BUNDLE.get());
             event.accept(ModItems.BRUSH_PILE.get());
+            event.accept(ModItems.CRACKLE_FLOWER.get());
         }
     }
 }

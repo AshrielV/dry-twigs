@@ -4,6 +4,7 @@ import com.ashrielv.drytwigs.DryTwigs;
 import com.ashrielv.drytwigs.block.BrushPileBlock;
 import com.ashrielv.drytwigs.block.BurstingLogBlock;
 import com.ashrielv.drytwigs.block.BurstingThornsBlock;
+import com.ashrielv.drytwigs.block.CrackleFlowerBlock;
 import com.ashrielv.drytwigs.block.ThornsBlock;
 import com.ashrielv.drytwigs.block.TwigBundleBlock;
 import net.minecraft.world.level.block.SoundType;
@@ -63,6 +64,17 @@ public final class ModBlocks {
                     .strength(0.5F)
                     .sound(ModSounds.TWIGS_SOUND)
                     .ignitedByLava()));
+
+    /** Deliberately not flammable, and not ignited by lava. */
+    public static final DeferredBlock<CrackleFlowerBlock> CRACKLE_FLOWER = BLOCKS.register("crackle_flower", () -> new CrackleFlowerBlock(
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_YELLOW)
+                    .noCollission()
+                    .instabreak()
+                    .lightLevel(state -> 7)
+                    .sound(ModSounds.TWIGS_SOUND)
+                    .offsetType(BlockBehaviour.OffsetType.XZ)
+                    .pushReaction(PushReaction.DESTROY)));
 
     private ModBlocks() {}
 }

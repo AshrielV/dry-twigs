@@ -1,0 +1,12 @@
+{
+  "values": [
+    "#minecraft:dirt",
+    "#minecraft:nylium",
+    "#minecraft:base_stone_overworld",
+    "#minecraft:base_stone_nether",
+    "#minecraft:stone_bricks",
+    "#c:stones",
+    "#c:cobblestones",
+    "#c:end_stones"
+  ]
+}

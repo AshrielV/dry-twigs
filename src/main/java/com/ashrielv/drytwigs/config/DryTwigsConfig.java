@@ -35,6 +35,9 @@ public final class DryTwigsConfig {
     public static final ModConfigSpec.IntValue LOG_EMBERS_MIN;
     public static final ModConfigSpec.IntValue LOG_EMBERS_MAX;
 
+    public static final ModConfigSpec.BooleanValue BLOSSOMS_ENABLED;
+    public static final ModConfigSpec.IntValue BLOSSOM_FIRES_PER_SECOND;
+
     static {
         ModConfigSpec.Builder b = new ModConfigSpec.Builder();
 
@@ -129,6 +132,14 @@ public final class DryTwigsConfig {
                 .defineInRange("minEmbers", 4, 0, 32);
         LOG_EMBERS_MAX = b.comment("Most embers a bursting log throws when broken or burnt.")
                 .defineInRange("maxEmbers", 8, 0, 32);
+        b.pop();
+
+        b.comment("Spore blossoms put out fire in the area they fill with particles",
+                "(10 blocks to each side, from the blossom's own layer down to 9 below it).").push("spore_blossom");
+        BLOSSOMS_ENABLED = b.comment("Respects doFireTick: with fire ticking off, blossoms leave fires alone.")
+                .define("enabled", true);
+        BLOSSOM_FIRES_PER_SECOND = b.comment("How many fires each blossom puts out per second, nearest first.")
+                .defineInRange("firesPerSecond", 1, 1, 64);
         b.pop();
 
         SPEC = b.build();

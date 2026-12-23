@@ -6,6 +6,7 @@
   "subtitles.drytwigs.block.bursting_log.burst": "Log bursts",
   "block.drytwigs.twig_bundle": "Twig Bundle",
   "block.drytwigs.brush_pile": "Brush Pile",
+  "block.drytwigs.crackle_flower": "Crackle Flower",
   "entity.drytwigs.ember": "Ember",
   "subtitles.drytwigs.block.twigs.crunch": "Twigs crunch",
   "death.attack.drytwigs.thorns": "%1$s was pricked to death by thorns",
@@ -35,5 +36,7 @@
   "drytwigs.configuration.poisonChance": "Poison Chance",
   "drytwigs.configuration.bursting_log": "Bursting Log",
   "drytwigs.configuration.minEmbers": "Min Embers",
-  "drytwigs.configuration.maxEmbers": "Max Embers"
+  "drytwigs.configuration.maxEmbers": "Max Embers",
+  "drytwigs.configuration.spore_blossom": "Spore Blossom",
+  "drytwigs.configuration.firesPerSecond": "Fires Put Out Per Second"
 }

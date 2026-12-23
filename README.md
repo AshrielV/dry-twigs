@@ -1,7 +1,7 @@
 # Dry Twigs
 
 A NeoForge 1.21.1 mod about tinder-dry things: blocks that burn far faster and throw fire much further,
-plus three new dry, flammable blocks.
+plus new dry, flammable blocks, a flower that won't burn, and spore blossoms that hold fire back.
 
 ## Faster, hungrier fire
 
@@ -49,6 +49,28 @@ Out of the box:
 - **Bursting Log**: a smouldering log with a slowly pulsing side texture. When broken or burned, it bursts
   with a crack and flings 4–8 embers in every direction. It can't be crafted.
 
+- **Crackle Flower**: a papery, yellow-stained rose on a brown woody stem.
+  - It gives off light level 7.
+  - It doesn't burn, and neither does its item: a dropped flower survives fire and lava.
+  - It grows on solid stone and dirt type blocks (the `#drytwigs:crackle_flower_ground` tag).
+  - Dropped on any of those, it plants itself again after lying still for a moment (1.5 seconds). A dropped
+    stack plants one flower; the rest stay as items.
+  - It burns like coal in a furnace, and one flower and a stick make a torch.
+  - It doesn't generate in the world yet.
+
+### Spore blossoms
+
+Spore blossoms protect the area they fill with particles: 10 blocks to each side, from the blossom's own layer
+down to 9 below it.
+
+- Once a second, each blossom puts out the fire nearest to it in that area, soul fire included.
+- That stops small outbreaks, but a big blaze can spread faster than a blossom can smother it. Several
+  blossoms work together.
+- Campfires, lava and burning mobs aren't affected. With `doFireTick` off, blossoms leave fires alone.
+
+Blossoms don't scan blocks to find fire. The mod keeps a list of the fires near blossoms and updates it as
+blocks change.
+
 ### Burning mobs
 
 Burning mobs (never players) have a small chance each tick to set the ground under them alight.
@@ -69,6 +91,7 @@ thorns need silk touch.
 | 3 Twig Bundles | 6 sticks (2 rows of 3) |
 | 1 Brush Pile | 2 twig bundles stacked |
 | 2 Twig Bundles | 1 brush pile |
+| 1 Torch | 1 crackle flower and 1 stick |
 
 ## Embers and Living Wind
 
@@ -147,6 +170,7 @@ Other options:
   - chance, count, launch speed and ignite chance
   - how long they set mobs on fire for
 - How many embers a bursting log throws.
+- Spore blossom fire suppression: on/off, and how many fires each blossom puts out per second.
 
 Embers respect the `doFireTick` gamerule and rain.
 

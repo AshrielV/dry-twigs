@@ -197,6 +197,51 @@ def thorns_model(hooks, rnd):
     }
 
 
+# Crackle flower: a papery, rose-like bulb stained yellow, on a knotty woody stem.
+CRACKLE_PALETTE = {
+    "o": "#7d5a2c",  # underside, deepest fold
+    "f": "#b18c4d",  # fold between petals
+    "s": "#d2b980",  # shaded paper
+    "b": "#ebdeb4",  # paper
+    "h": "#fcf6e1",  # paper catching the light
+    "l": "#f7dc78",  # light stain
+    "y": "#ecb934",  # stain
+    "Y": "#cc8c1c",  # heavy stain
+    "D": "#3e2b19",  # bark shadow
+    "B": "#5f4227",  # bark
+    "L": "#83603a",  # bark highlight
+}
+CRACKLE_FLOWER = [
+    "......shhs......",
+    "....shfyYfhs....",
+    "...hhfyYfyfhb...",
+    "..hbflfyyflfbh..",
+    "..hbhfllflfhbs..",
+    "..shhbhffhhsls..",
+    "..fybhhhhhfbyf..",
+    "...fybbhsfbYf...",
+    "....fYsfylYf....",
+    ".....offffo.....",
+    "......oDDo......",
+    ".......LD.......",
+    ".......BD..L....",
+    "....L..LDBB.....",
+    ".....BBBD.......",
+    ".......LD.......",
+]
+
+
+def sprite(rows, palette):
+    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    px = img.load()
+    for y, row in enumerate(rows):
+        assert len(row) == 16, (y, row)
+        for x, c in enumerate(row):
+            if c != ".":
+                px[x, y] = hexc(palette[c])
+    return img
+
+
 def main():
     os.makedirs(TEX, exist_ok=True)
     os.makedirs(MODELS, exist_ok=True)
@@ -208,6 +253,7 @@ def main():
     img, hooks, rnd = thorns(606)
     img.save(os.path.join(TEX, "thorns.png"))
     thorn_hook_texture().save(os.path.join(TEX, "thorn_hook.png"))
+    sprite(CRACKLE_FLOWER, CRACKLE_PALETTE).save(os.path.join(TEX, "crackle_flower.png"))
     os.makedirs(os.path.join(ROOT, "textures", "entity"), exist_ok=True)
     thorn_shard_texture().save(os.path.join(ROOT, "textures", "entity", "thorn_shard.png"))
     with open(os.path.join(MODELS, "thorns.json"), "w") as f:
