@@ -51,12 +51,12 @@ Out of the box:
 
 - **Crackle Flower**: a papery, yellow-stained rose on a brown woody stem.
   - It gives off light level 7.
-  - It doesn't burn, and neither does its item: a dropped flower survives fire and lava.
-  - It grows on solid stone and dirt type blocks (the `#drytwigs:crackle_flower_ground` tag).
+  - It doesn't burn, and neither does its item: a dropped flower survives fire. Lava still destroys it.
+  - It grows on solid stone and dirt type blocks, logs and brush piles (the `#drytwigs:crackle_flower_ground` tag).
   - Dropped on any of those, it plants itself again after lying still for a moment (1.5 seconds). A dropped
     stack plants one flower; the rest stay as items.
-  - It burns like coal in a furnace, and one flower and a stick make a torch.
-  - It doesn't generate in the world yet.
+  - It burns like coal in a furnace, and one flower and a stick make four torches.
+  - It counts as a small flower: bees like it, and in suspicious stew it gives fire resistance.
 
 ### Spore blossoms
 
@@ -91,7 +91,7 @@ thorns need silk touch.
 | 3 Twig Bundles | 6 sticks (2 rows of 3) |
 | 1 Brush Pile | 2 twig bundles stacked |
 | 2 Twig Bundles | 1 brush pile |
-| 1 Torch | 1 crackle flower and 1 stick |
+| 4 Torches | 1 crackle flower and 1 stick |
 
 ## Embers and Living Wind
 

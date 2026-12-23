@@ -16,7 +16,7 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> TWIG_BUNDLE = ITEMS.registerSimpleBlockItem(ModBlocks.TWIG_BUNDLE);
     public static final DeferredItem<BlockItem> BRUSH_PILE = ITEMS.registerSimpleBlockItem(ModBlocks.BRUSH_PILE);
 
-    /** Fire resistant like the block, so a dropped flower survives fire and lava. */
+    /** Fire resistant like the block, so a dropped flower survives fire. The item itself makes an exception for lava. */
     public static final DeferredItem<CrackleFlowerItem> CRACKLE_FLOWER = ITEMS.register("crackle_flower",
             () -> new CrackleFlowerItem(ModBlocks.CRACKLE_FLOWER.get(), new Item.Properties().fireResistant()));
 

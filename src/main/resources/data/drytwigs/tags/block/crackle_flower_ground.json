@@ -7,6 +7,8 @@
     "#minecraft:stone_bricks",
     "#c:stones",
     "#c:cobblestones",
-    "#c:end_stones"
+    "#c:end_stones",
+    "#minecraft:logs",
+    "drytwigs:brush_pile"
   ]
 }

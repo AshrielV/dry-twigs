@@ -171,7 +171,9 @@ write(f"{D}/{NS}/tags/block/crackle_flower_ground.json", {"values": [
     "#minecraft:dirt", "#minecraft:nylium",
     # stone types
     "#minecraft:base_stone_overworld", "#minecraft:base_stone_nether", "#minecraft:stone_bricks",
-    "#c:stones", "#c:cobblestones", "#c:end_stones"]})
+    "#c:stones", "#c:cobblestones", "#c:end_stones",
+    # dry wood
+    "#minecraft:logs", f"{NS}:brush_pile"]})
 for kind in ("block", "item"):
     write(f"{D}/minecraft/tags/{kind}/small_flowers.json", {"values": [f"{NS}:crackle_flower"]})
 
@@ -228,7 +230,7 @@ write(f"{D}/{NS}/loot_table/blocks/crackle_flower.json", {"type": "minecraft:blo
 write(f"{D}/{NS}/recipe/torch_from_crackle_flower.json", {
     "type": "minecraft:crafting_shapeless", "category": "misc",
     "ingredients": [{"item": f"{NS}:crackle_flower"}, {"item": "minecraft:stick"}],
-    "result": {"id": "minecraft:torch", "count": 1},
+    "result": {"id": "minecraft:torch", "count": 4},
 })
 write(f"{D}/{NS}/recipe/thorns.json", {
     "type": "minecraft:crafting_shaped", "category": "building",

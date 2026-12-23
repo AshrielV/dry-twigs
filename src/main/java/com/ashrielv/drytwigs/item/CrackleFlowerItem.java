@@ -3,16 +3,21 @@ package com.ashrielv.drytwigs.item;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 
-/** Dropped on ground the flower can grow on, it plants itself again after lying still for a moment. */
+/**
+ * Dropped on ground the flower can grow on, it plants itself again after lying still for a moment.
+ * Fire doesn't harm it, but lava does.
+ */
 public class CrackleFlowerItem extends BlockItem {
     /** Ticks on the ground before it plants itself: long enough to pick a freshly broken flower up. */
     public static final int REPLANT_DELAY = 30;
@@ -26,6 +31,12 @@ public class CrackleFlowerItem extends BlockItem {
     @Override
     public boolean onEntityItemUpdate(ItemStack stack, ItemEntity entity) {
         if (!(entity.level() instanceof ServerLevel level) || stack.isEmpty()) return false;
+        // The fire resistant component covers lava as well, so lava has to be handled here.
+        if (entity.isInLava() || entity.getInBlockState().is(Blocks.LAVA_CAULDRON)) {
+            entity.playSound(SoundEvents.GENERIC_BURN, 0.4F, 2.0F + level.random.nextFloat() * 0.4F);
+            entity.discard();
+            return true;
+        }
         CompoundTag data = entity.getPersistentData();
         if (!entity.onGround()) {
             data.remove(SETTLED_TICKS);

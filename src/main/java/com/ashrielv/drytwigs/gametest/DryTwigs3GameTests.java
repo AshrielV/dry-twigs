@@ -11,6 +11,8 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -40,7 +42,8 @@ public final class DryTwigs3GameTests {
         BlockPos pos = ground.above();
         BlockState flower = ModBlocks.CRACKLE_FLOWER.get().defaultBlockState();
         for (Block good : List.of(Blocks.STONE, Blocks.DEEPSLATE, Blocks.COBBLESTONE, Blocks.NETHERRACK, Blocks.BLACKSTONE,
-                Blocks.END_STONE, Blocks.STONE_BRICKS, Blocks.DIRT, Blocks.GRASS_BLOCK, Blocks.PODZOL, Blocks.CRIMSON_NYLIUM)) {
+                Blocks.END_STONE, Blocks.STONE_BRICKS, Blocks.DIRT, Blocks.GRASS_BLOCK, Blocks.PODZOL, Blocks.CRIMSON_NYLIUM,
+                Blocks.OAK_LOG, Blocks.CRIMSON_STEM, ModBlocks.BURSTING_LOG.get(), ModBlocks.BRUSH_PILE.get())) {
             level.setBlock(ground, good.defaultBlockState(), Block.UPDATE_CLIENTS);
             helper.assertTrue(flower.canSurvive(level, pos), "should stand on " + good);
         }
@@ -65,8 +68,44 @@ public final class DryTwigs3GameTests {
         CraftingInput grid = CraftingInput.of(1, 2, List.of(stack, new ItemStack(Items.STICK)));
         ItemStack crafted = level.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, grid, level)
                 .map(r -> r.value().assemble(grid, level.registryAccess())).orElse(ItemStack.EMPTY);
-        helper.assertTrue(crafted.is(Items.TORCH), "flower + stick should make a torch, got " + crafted);
+        helper.assertTrue(crafted.is(Items.TORCH) && crafted.getCount() == 4, "flower + stick should make 4 torches, got " + crafted);
+
+        helper.assertTrue(flower.is(BlockTags.SMALL_FLOWERS) && flower.is(BlockTags.FLOWERS), "block flower tags");
+        helper.assertTrue(stack.is(ItemTags.SMALL_FLOWERS) && stack.is(ItemTags.FLOWERS) && stack.is(ItemTags.BEE_FOOD), "item flower tags");
+        CraftingInput stewGrid = CraftingInput.of(2, 2, List.of(new ItemStack(Items.BOWL), new ItemStack(Items.RED_MUSHROOM),
+                new ItemStack(Items.BROWN_MUSHROOM), stack));
+        ItemStack stew = level.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, stewGrid, level)
+                .map(r -> r.value().assemble(stewGrid, level.registryAccess())).orElse(ItemStack.EMPTY);
+        helper.assertTrue(stew.is(Items.SUSPICIOUS_STEW), "should work in suspicious stew, got " + stew);
         helper.succeed();
+    }
+
+    @GameTest(template = PLATFORM, timeoutTicks = 100)
+    public static void droppedCrackleFlowerSurvivesFireButNotLava(GameTestHelper helper) {
+        // Magma keeps a fire burning, and isn't ground the flower would plant itself on.
+        BlockPos magma = new BlockPos(1, 2, 1);
+        helper.setBlock(magma, Blocks.MAGMA_BLOCK);
+        helper.setBlock(magma.above(), Blocks.FIRE);
+        BlockPos lava = new BlockPos(5, 2, 5);
+        for (Direction side : Direction.Plane.HORIZONTAL) helper.setBlock(lava.relative(side), Blocks.GLASS);
+        helper.setBlock(lava.below(), Blocks.GLASS);
+        helper.setBlock(lava, Blocks.LAVA);
+        BlockPos cauldron = new BlockPos(1, 2, 7);
+        helper.setBlock(cauldron, Blocks.LAVA_CAULDRON);
+
+        ItemEntity inFire = drop(helper, magma, 1);
+        ItemEntity inLava = drop(helper, lava, 1);
+        ItemEntity inCauldron = drop(helper, cauldron, 1);
+        helper.runAtTickTime(60, () -> {
+            helper.assertBlockPresent(Blocks.FIRE, magma.above());
+            helper.assertTrue(inFire.isAlive() && inFire.blockPosition().equals(helper.absolutePos(magma.above())), "flower should be lying in the fire unharmed");
+            helper.assertFalse(inFire.isOnFire(), "flower should not catch fire");
+            helper.assertFalse(inLava.isAlive(), "lava should destroy the flower");
+            helper.assertFalse(inCauldron.isAlive(), "a lava cauldron should destroy the flower");
+            helper.setBlock(lava, Blocks.AIR);
+            helper.setBlock(magma.above(), Blocks.AIR);
+            helper.succeed();
+        });
     }
 
     @GameTest(template = PLATFORM, timeoutTicks = 200)
