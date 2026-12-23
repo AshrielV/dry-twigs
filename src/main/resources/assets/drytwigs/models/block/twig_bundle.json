@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab",
+  "textures": {
+    "bottom": "drytwigs:block/twig_bundle_top",
+    "top": "drytwigs:block/twig_bundle_top",
+    "side": "drytwigs:block/twig_bundle_side"
+  }
+}

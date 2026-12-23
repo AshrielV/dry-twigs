@@ -1,0 +1,9 @@
+{
+  "block.twigs.crunch": {
+    "subtitle": "subtitles.drytwigs.block.twigs.crunch",
+    "sounds": [
+      "drytwigs:twig_crunch1",
+      "drytwigs:twig_crunch2"
+    ]
+  }
+}

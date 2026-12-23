@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "crunched=false": {
+      "model": "drytwigs:block/twig_bundle"
+    },
+    "crunched=true": {
+      "model": "drytwigs:block/twig_bundle_crunched"
+    }
+  }
+}

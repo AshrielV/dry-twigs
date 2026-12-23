@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "bottom": "drytwigs:block/brush_pile_top",
+    "top": "drytwigs:block/brush_pile_top",
+    "side": "drytwigs:block/brush_pile_side"
+  }
+}

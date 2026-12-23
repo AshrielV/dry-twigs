@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "T",
+    "T"
+  ],
+  "key": {
+    "T": {
+      "item": "drytwigs:twig_bundle"
+    }
+  },
+  "result": {
+    "id": "drytwigs:brush_pile",
+    "count": 1
+  }
+}

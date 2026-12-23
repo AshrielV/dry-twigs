@@ -1,0 +1,16 @@
+package com.ashrielv.drytwigs.registry;
+
+import com.ashrielv.drytwigs.DryTwigs;
+import net.minecraft.world.item.BlockItem;
+import net.neoforged.neoforge.registries.DeferredItem;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+public final class ModItems {
+    public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(DryTwigs.MODID);
+
+    public static final DeferredItem<BlockItem> THORNS = ITEMS.registerSimpleBlockItem(ModBlocks.THORNS);
+    public static final DeferredItem<BlockItem> TWIG_BUNDLE = ITEMS.registerSimpleBlockItem(ModBlocks.TWIG_BUNDLE);
+    public static final DeferredItem<BlockItem> BRUSH_PILE = ITEMS.registerSimpleBlockItem(ModBlocks.BRUSH_PILE);
+
+    private ModItems() {}
+}

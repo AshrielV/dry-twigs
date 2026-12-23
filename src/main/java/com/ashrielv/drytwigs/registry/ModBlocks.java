@@ -1,0 +1,45 @@
+package com.ashrielv.drytwigs.registry;
+
+import com.ashrielv.drytwigs.DryTwigs;
+import com.ashrielv.drytwigs.block.BrushPileBlock;
+import com.ashrielv.drytwigs.block.ThornsBlock;
+import com.ashrielv.drytwigs.block.TwigBundleBlock;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
+import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.material.PushReaction;
+import net.neoforged.neoforge.registries.DeferredBlock;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+public final class ModBlocks {
+    public static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(DryTwigs.MODID);
+
+    public static final DeferredBlock<ThornsBlock> THORNS = BLOCKS.register("thorns", () -> new ThornsBlock(
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_BROWN)
+                    .replaceable()
+                    .noCollission()
+                    .noOcclusion()
+                    .strength(0.2F)
+                    .sound(ModSounds.THORNS_SOUND)
+                    .ignitedByLava()
+                    .pushReaction(PushReaction.DESTROY)));
+
+    public static final DeferredBlock<TwigBundleBlock> TWIG_BUNDLE = BLOCKS.register("twig_bundle", () -> new TwigBundleBlock(
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.WOOD)
+                    .instrument(NoteBlockInstrument.BASS)
+                    .strength(0.4F)
+                    .sound(ModSounds.TWIGS_SOUND)
+                    .ignitedByLava()));
+
+    public static final DeferredBlock<BrushPileBlock> BRUSH_PILE = BLOCKS.register("brush_pile", () -> new BrushPileBlock(
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.WOOD)
+                    .instrument(NoteBlockInstrument.BASS)
+                    .strength(0.5F)
+                    .sound(ModSounds.TWIGS_SOUND)
+                    .ignitedByLava()));
+
+    private ModBlocks() {}
+}
