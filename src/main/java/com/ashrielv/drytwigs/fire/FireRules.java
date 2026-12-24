@@ -155,7 +155,8 @@ public final class FireRules {
         Boost b = Boost.NONE;
         for (Rule r : current) {
             if (r.appliesIn(dim) && r.target.matches(block)) {
-                b = b.max(r);
+                // the first match replaces the neutral 1s, so that multipliers below 1 count too
+                b = b == Boost.NONE ? new Boost(r.burn, r.spread, r.tick) : b.max(r);
             }
         }
         perDim.put(block, b);
@@ -174,14 +175,15 @@ public final class FireRules {
         return m == 1.0 ? base : (int) Math.min(Integer.MAX_VALUE / 4, Math.round(base * m));
     }
 
-    /** Divides the fire's next-tick delay by the strongest tick_speed among its neighbours. */
+    /** Divides the fire's next-tick delay by the strongest tick_speed among the neighbours that have a rule. */
     public static int boostTickDelay(Level level, BlockPos firePos, int delay) {
-        double fastest = 1.0;
+        double fastest = 0;
         for (Direction d : Direction.values()) {
             BlockPos p = firePos.relative(d);
             if (!level.isLoaded(p)) continue;
-            fastest = Math.max(fastest, boost(level, level.getBlockState(p)).tick());
+            Boost b = boost(level, level.getBlockState(p));
+            if (b != Boost.NONE) fastest = Math.max(fastest, b.tick());
         }
-        return fastest == 1.0 ? delay : Math.max(1, (int) Math.round(delay / fastest));
+        return fastest == 0 || fastest == 1.0 ? delay : Math.max(1, (int) Math.round(delay / fastest));
     }
 }

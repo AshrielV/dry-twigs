@@ -2,6 +2,7 @@ package com.ashrielv.drytwigs.mixin;
 
 import com.ashrielv.drytwigs.block.BrushPileBlock;
 import com.ashrielv.drytwigs.fire.FireRules;
+import com.ashrielv.drytwigs.fire.VanillaFlammables;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
@@ -27,6 +28,16 @@ public abstract class FireBlockMixin {
             target = "Lnet/minecraft/world/level/block/state/BlockState;getFlammability(Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/Direction;)I"))
     private int drytwigs$boostFlammability(BlockState state, BlockGetter level, BlockPos pos, Direction face, Operation<Integer> original) {
         return FireRules.boostFlammability(level, state, original.call(state, level, pos, face));
+    }
+
+    /** Fire has just consumed a neighbouring block, leaving either more fire or air. */
+    @Inject(method = "checkBurnOut", require = 2, at = {
+            @At(value = "INVOKE", shift = At.Shift.AFTER,
+                    target = "Lnet/minecraft/world/level/Level;setBlock(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;I)Z"),
+            @At(value = "INVOKE", shift = At.Shift.AFTER,
+                    target = "Lnet/minecraft/world/level/Level;removeBlock(Lnet/minecraft/core/BlockPos;Z)Z")})
+    private void drytwigs$burntUp(CallbackInfo ci, @Local(argsOnly = true) Level level, @Local(argsOnly = true) BlockPos pos, @Local BlockState burnt) {
+        VanillaFlammables.onBurntUp(level, pos, burnt);
     }
 
     /** How strongly a block pulls fire onto the air beside it. */

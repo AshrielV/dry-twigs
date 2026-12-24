@@ -7,6 +7,7 @@ import com.ashrielv.drytwigs.registry.ModBlockEntities;
 import com.ashrielv.drytwigs.registry.ModParticles;
 import com.ashrielv.drytwigs.fire.FireRules;
 import com.ashrielv.drytwigs.fire.SporeBlossomWard;
+import com.ashrielv.drytwigs.fire.VanillaFlammables;
 import com.ashrielv.drytwigs.registry.ModBlocks;
 import com.ashrielv.drytwigs.registry.ModEntities;
 import com.ashrielv.drytwigs.registry.ModItems;
@@ -44,8 +45,10 @@ public final class DryTwigs {
         modBus.addListener(ModConfigEvent.Loading.class, e -> onConfig(e.getConfig()));
         modBus.addListener(ModConfigEvent.Reloading.class, e -> onConfig(e.getConfig()));
         modBus.addListener(DryTwigs::addCreative);
-        modBus.addListener(FMLCommonSetupEvent.class, e -> e.enqueueWork(() ->
-                ((FlowerPotBlock) Blocks.FLOWER_POT).addPlant(ModBlocks.CRACKLE_FLOWER.getId(), ModBlocks.POTTED_CRACKLE_FLOWER)));
+        modBus.addListener(FMLCommonSetupEvent.class, e -> e.enqueueWork(() -> {
+            ((FlowerPotBlock) Blocks.FLOWER_POT).addPlant(ModBlocks.CRACKLE_FLOWER.getId(), ModBlocks.POTTED_CRACKLE_FLOWER);
+            VanillaFlammables.register();
+        }));
 
         NeoForge.EVENT_BUS.addListener(TagsUpdatedEvent.class, e -> {
             FireRules.invalidate();

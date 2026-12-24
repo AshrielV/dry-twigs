@@ -35,6 +35,8 @@ public final class DryTwigsConfig {
     public static final ModConfigSpec.IntValue LOG_EMBERS_MIN;
     public static final ModConfigSpec.IntValue LOG_EMBERS_MAX;
 
+    public static final ModConfigSpec.DoubleValue MELON_EXPLOSION_POWER;
+
     public static final ModConfigSpec.BooleanValue BLOSSOMS_ENABLED;
     public static final ModConfigSpec.IntValue BLOSSOM_FIRES_PER_SECOND;
 
@@ -55,6 +57,7 @@ public final class DryTwigsConfig {
                         "  spread      multiplier on how strongly the block pulls fire onto the air around it (its fire spread speed).",
                         "  tick_speed  optional, default 1. Fire touching the block ticks this many times faster.",
                         "A block must already be flammable for burn/spread to matter (multiplying 0 is still 0).",
+                        "Multipliers below 1 slow a block down, and 0 for burn means fire never consumes it.",
                         "If several rules match, the highest value of each multiplier wins.")
                 .defineListAllowEmpty("rules",
                         List.of(
@@ -132,6 +135,12 @@ public final class DryTwigsConfig {
                 .defineInRange("minEmbers", 4, 0, 32);
         LOG_EMBERS_MAX = b.comment("Most embers a bursting log throws when broken or burnt.")
                 .defineInRange("maxEmbers", 8, 0, 32);
+        b.pop();
+
+        b.push("melon");
+        MELON_EXPLOSION_POWER = b.comment("Strength of the explosion when a melon burns up. 0 disables it.",
+                        "For comparison: ghast fireball 1, creeper 3, TNT 4.")
+                .defineInRange("explosionPower", 1.0, 0.0, 10.0);
         b.pop();
 
         b.comment("Spore blossoms put out fire in the area they fill with particles",

@@ -1,7 +1,7 @@
 # Dry Twigs
 
 A NeoForge 1.21.1 mod about tinder-dry things: blocks that burn far faster and throw fire much further,
-plus new dry, flammable blocks, a flower that won't burn, and spore blossoms that hold fire back.
+plus moss, melons and cobwebs that burn, new dry, flammable blocks, a flower that won't burn, and spore blossoms that hold fire back.
 
 ## Faster, hungrier fire
 
@@ -16,7 +16,24 @@ Out of the box:
 | Blocks | Where | burn | spread | tick speed |
 |---|---|---|---|---|
 | `#minecraft:leaves` | the Nether only | ×5 | ×10 | ×3 |
-| `#drytwigs:tinder` (thorns, twig bundle) | every dimension | ×3 | ×5 | ×2 |
+| `#drytwigs:tinder` (thorns, bursting thorns, twig bundle) | every dimension | ×3 | ×5 | ×2 |
+
+These are only the default rules. Change or remove them in the [config](#configuration): without its rule,
+tinder burns at the same rate as vanilla vines and grass.
+
+## Vanilla blocks that now burn
+
+Fire and lava can set these alight:
+
+| Block | Burns like |
+|---|---|
+| Moss block, moss carpet | slow to catch, quickly eaten (the values pale moss has in later Minecraft versions) |
+| Cobweb | grass: gone in a flash |
+| Melon | planks |
+
+A melon that burns up explodes weakly, at a ghast fireball's strength. It hurts anything close by and breaks
+soft blocks such as dirt, but not stone, and it doesn't blow the fire out. Set the strength with
+`melon.explosionPower`; 0 turns it off.
 
 ## Blocks
 
@@ -127,7 +144,8 @@ target | dimensions | burn | spread [| tick_speed]
 | `dimensions` | `*`, or a comma list such as `minecraft:the_nether,minecraft:overworld`. Prefix an entry with `!` to exclude it (`!minecraft:the_end` alone means "everywhere but the End"). |
 | `burn` / `spread` / `tick_speed` | Multipliers. When several rules match a block, the highest value of each multiplier wins. |
 
-A block has to be flammable already for `burn` and `spread` to change anything.
+A block has to be flammable already for `burn` and `spread` to change anything. Multipliers below 1 slow a block
+down, and a `burn` of 0 means fire never consumes it.
 
 Examples:
 
@@ -171,6 +189,7 @@ Other options:
   - chance, count, launch speed and ignite chance
   - how long they set mobs on fire for
 - How many embers a bursting log throws.
+- How strongly a burnt melon explodes.
 - Spore blossom fire suppression: on/off, and how many fires each blossom puts out per second.
 
 Embers respect the `doFireTick` gamerule and rain.
