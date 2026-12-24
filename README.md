@@ -45,9 +45,9 @@ soft blocks such as dirt, but not stone, and it doesn't blow the fire out. Set t
   - Spiders and cave spiders are immune by default (configurable).
 - **Bursting Thorns**: looks exactly like thorns, apart from a rare, slow green drip from its front.
   - A block update next to it, or breaking it, makes it spray tiny thorn shards away from its surface.
-  - The shards fly out low and fast, 6–7 blocks on flat ground, and prick what they hit. Each one that hits a
-    player has a small chance (10% by default) to give them Poison I for 5 seconds. They lodge in the ground for a
-    moment, then vanish.
+  - The shards fly out low and fast, 6–7 blocks on flat ground, and prick what they hit. Whoever is standing in
+    the thorns takes the full spray. Each shard that hits a player has a small chance (10% by default) to give them
+    Poison I for 5 seconds. The rest lodge in the ground for a moment, then vanish.
   - Bursting spends it, leaving ordinary thorns behind. Neighbouring bursting thorns can set each other off.
   - It can't be crafted. Silk touch collects it without a burst.
 - **Twig Bundle**: a slab-height mess of sticks.

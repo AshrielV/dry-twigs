@@ -2,6 +2,7 @@ package com.ashrielv.drytwigs.gametest;
 
 import com.ashrielv.drytwigs.DryTwigs;
 import com.ashrielv.drytwigs.block.LeafyTwigBundleBlockEntity;
+import com.ashrielv.drytwigs.block.BurstingThornsBlock;
 import com.ashrielv.drytwigs.block.TwigBundleBlock;
 import com.ashrielv.drytwigs.config.MobRules;
 import com.ashrielv.drytwigs.entity.EmberEntity;
@@ -150,6 +151,32 @@ public final class DryTwigs2GameTests {
             helper.assertTrue(allSouth, "shards should fly away from the wall");
             helper.assertTrue(far > 5.5 && far < 8.5, "furthest shard landed " + far + " blocks out");
         });
+    }
+
+    /** Whatever stands in the thorns when they burst gets the full spray, whichever surface they grow on. */
+    @GameTest(template = PLATFORM)
+    public static void burstPricksWhoeverStandsInIt(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos pos = helper.absolutePos(new BlockPos(4, 2, 4));
+        Zombie zombie = helper.spawn(EntityType.ZOMBIE, new Vec3(4.5, 2, 4.5));
+        zombie.setNoAi(true);
+        for (Direction face : List.of(Direction.NORTH, Direction.DOWN, Direction.UP)) {
+            // backed against the wall, standing on the floor, and with its head up in the ceiling
+            Vec3 at = helper.absoluteVec(new Vec3(4.5, face == Direction.UP ? 1.1 : 2, face == Direction.NORTH ? 4.3 : 4.5));
+            zombie.moveTo(at.x, at.y, at.z, 0, 0);
+            zombie.setHealth(zombie.getMaxHealth());
+            zombie.invulnerableTime = 0;
+            BurstingThornsBlock.burst(level, pos, thornsOn(ModBlocks.BURSTING_THORNS.get(), face));
+            List<ThornShardEntity> shards = level.getEntitiesOfClass(ThornShardEntity.class, new AABB(pos).inflate(1));
+            helper.assertTrue(shards.size() == 12, "12 shards, got " + shards.size());
+            for (ThornShardEntity shard : shards) {
+                while (!shard.isRemoved() && !shard.isLodged()) shard.tick();
+                helper.assertTrue(shard.isRemoved(), "a shard from the " + face + " face flew through the zombie");
+            }
+            float lost = zombie.getMaxHealth() - zombie.getHealth();
+            helper.assertTrue(lost > 0 && lost <= 2, "12 shards at once should hurt like one, lost " + lost);
+        }
+        helper.succeed();
     }
 
     @GameTest(template = PLATFORM)

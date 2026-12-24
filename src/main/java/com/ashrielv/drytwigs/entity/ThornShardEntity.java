@@ -14,11 +14,9 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
@@ -28,6 +26,8 @@ public class ThornShardEntity extends Entity {
     private static final double GRAVITY = 0.05;
     private static final double DRAG = 0.99;
     private static final int MAX_FLIGHT = 100;
+    /** How close a shard has to pass to prick something, the same as a vanilla arrow. */
+    private static final double REACH = 0.3;
     private static final int POISON_TICKS = 5 * 20;
 
     private int lodgedTicks;
@@ -81,11 +81,9 @@ public class ThornShardEntity extends Entity {
         if (blockHit.getType() != HitResult.Type.MISS) end = blockHit.getLocation();
 
         if (!level().isClientSide) {
-            EntityHitResult entityHit = ProjectileUtil.getEntityHitResult(level(), this, start, end,
-                    getBoundingBox().expandTowards(v).inflate(0.3),
-                    e -> e instanceof LivingEntity && e.isAlive() && !e.isSpectator());
-            if (entityHit != null) {
-                prick(entityHit.getEntity());
+            LivingEntity hit = FlightHits.first(this, end, REACH, e -> true);
+            if (hit != null) {
+                prick(hit);
                 discard();
                 return;
             }

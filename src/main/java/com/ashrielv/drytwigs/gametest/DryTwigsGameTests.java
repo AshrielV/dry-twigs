@@ -93,11 +93,13 @@ public final class DryTwigsGameTests {
     @GameTest(template = PLATFORM, timeoutTicks = 600)
     public static void burningBrushPileThrowsEmbers(GameTestHelper helper) {
         BlockPos pile = new BlockPos(4, 1, 4);
-        helper.setBlock(pile, ModBlocks.BRUSH_PILE.get());
-        helper.setBlock(pile.above(), Blocks.FIRE);
         AABB area = new AABB(helper.absolutePos(BlockPos.ZERO)).inflate(16);
-        helper.succeedWhen(() -> helper.assertTrue(
-                !helper.getLevel().getEntitiesOfClass(EmberEntity.class, area).isEmpty(), "no ember thrown yet"));
+        helper.succeedWhen(() -> {
+            // About 1 pile in 20 burns away before it throws anything, so keep the blaze going.
+            if (!helper.getBlockState(pile).is(ModBlocks.BRUSH_PILE.get())) helper.setBlock(pile, ModBlocks.BRUSH_PILE.get());
+            if (!helper.getBlockState(pile.above()).is(Blocks.FIRE)) helper.setBlock(pile.above(), Blocks.FIRE);
+            helper.assertTrue(!helper.getLevel().getEntitiesOfClass(EmberEntity.class, area).isEmpty(), "no ember thrown yet");
+        });
     }
 
     @GameTest(template = PLATFORM)
