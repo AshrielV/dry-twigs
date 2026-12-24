@@ -255,11 +255,12 @@ public final class DryTwigs3GameTests {
         chunk.setBlockState(blossom.above(), Blocks.STONE.defaultBlockState(), false);
         chunk.setBlockState(blossom, Blocks.SPORE_BLOSSOM.defaultBlockState(), false);
         light(level, fire);
-        helper.runAfterDelay(30, () -> {
+        // before the fire's first tick, which would have found it
+        helper.runAfterDelay(25, () -> {
             helper.assertTrue(level.getBlockState(fire).is(Blocks.FIRE), "nothing should know about the blossom yet");
             SporeBlossomWard.onChunkLoad(new ChunkEvent.Load(chunk, false));
         });
-        helper.runAfterDelay(55, () -> {
+        helper.runAfterDelay(50, () -> {
             helper.assertTrue(level.getBlockState(fire).isAir(), "the loaded blossom should have put the fire out");
             level.removeBlock(blossom, false);
             helper.succeed();
