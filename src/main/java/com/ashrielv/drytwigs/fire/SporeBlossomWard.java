@@ -142,6 +142,9 @@ public final class SporeBlossomWard {
 
     /** Called for every block change on the server, so it stays trivial for everything but blossoms and fire. */
     public static void onBlockChanged(ServerLevel level, BlockPos pos, BlockState oldState, BlockState newState) {
+        // World generation reports what it places too, from its own threads and before it is in the level. Those blossoms
+        // are found like saved ones.
+        if (!level.getServer().isSameThread()) return;
         boolean blossom = IS_BLOSSOM.test(newState);
         if (blossom != IS_BLOSSOM.test(oldState)) {
             if (blossom) {
