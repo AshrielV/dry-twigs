@@ -13,12 +13,11 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MoverType;
-import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseFireBlock;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -31,6 +30,8 @@ public class EmberEntity extends Entity {
     private static final double DRAG = 0.98;
     private static final double MAX_WIND_SPEED = 0.6;
     private static final int MAX_LIFE = 120;
+    /** How close to a mob counts as touching it. */
+    private static final double REACH = 0.1;
 
     private int life;
 
@@ -96,16 +97,28 @@ public class EmberEntity extends Entity {
         }
     }
 
-    /** Sets the first mob or player in the ember's path alight. Fire-immune ones are flown straight through. */
+    /**
+     * Sets the first mob or player in the ember's path alight. Fire-immune ones are flown straight through.
+     * Unlike vanilla's ProjectileUtil this also counts a mob the ember is already touching, or it would fall right through.
+     */
     private boolean hitEntity(Vec3 v) {
         int seconds = DryTwigsConfig.EMBER_ENTITY_BURN_SECONDS.get();
         if (seconds <= 0) return false;
         Vec3 start = position();
-        EntityHitResult hit = ProjectileUtil.getEntityHitResult(level(), this, start, start.add(v),
-                getBoundingBox().expandTowards(v).inflate(0.1),
-                e -> e instanceof LivingEntity && e.isAlive() && !e.isSpectator() && !e.fireImmune());
-        if (hit == null) return false;
-        hit.getEntity().igniteForSeconds(seconds);
+        Vec3 end = start.add(v);
+        LivingEntity first = null;
+        double nearest = Double.MAX_VALUE;
+        for (LivingEntity mob : level().getEntitiesOfClass(LivingEntity.class, getBoundingBox().expandTowards(v).inflate(REACH),
+                e -> e.isAlive() && !e.isSpectator() && !e.fireImmune())) {
+            AABB box = mob.getBoundingBox().inflate(REACH);
+            double distance = box.contains(start) ? 0 : box.clip(start, end).map(start::distanceToSqr).orElse(Double.MAX_VALUE);
+            if (distance < nearest) {
+                nearest = distance;
+                first = mob;
+            }
+        }
+        if (first == null) return false;
+        first.igniteForSeconds(seconds);
         return true;
     }
 

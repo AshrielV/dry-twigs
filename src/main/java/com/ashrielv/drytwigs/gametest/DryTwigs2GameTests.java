@@ -220,11 +220,33 @@ public final class DryTwigs2GameTests {
 
     @GameTest(template = PLATFORM, timeoutTicks = 40)
     public static void emberSetsMobsAlight(GameTestHelper helper) {
-        Zombie zombie = helper.spawn(EntityType.ZOMBIE, new Vec3(4.5, 1, 4.5));
-        zombie.setNoAi(true);
-        Vec3 above = helper.absoluteVec(new Vec3(4.5, 3.4, 4.5));
-        helper.getLevel().addFreshEntity(new EmberEntity(helper.getLevel(), above.x, above.y, above.z, 0, -0.2, 0));
-        helper.succeedWhen(() -> helper.assertTrue(zombie.isOnFire(), "zombie should be burning"));
+        // A pig, because the test world is always sunny and zombies would catch fire without any ember.
+        Pig pig = helper.spawn(EntityType.PIG, new Vec3(4.5, 2, 4.5));
+        pig.setNoAi(true);
+        // Dropped from above, thrown from the side and starting against the pig, at every point of the ember's stride.
+        for (int i = 0; i < 40; i++) {
+            assertEmberLights(helper, pig, new Vec3(4.5, 3.05 + i * 0.05, 4.5), new Vec3(0, -0.2, 0));
+            assertEmberLights(helper, pig, new Vec3(2.0 + i * 0.03, 2.5, 4.5), new Vec3(0.3, 0.1, 0));
+            assertEmberLights(helper, pig, new Vec3(4.0 + i * 0.025, 2.5, 4.5), new Vec3(0, 0.3, 0));
+        }
+        EmberEntity miss = ember(helper, new Vec3(2.5, 4, 4.5), new Vec3(0, -0.2, 0));
+        while (!miss.isRemoved()) miss.tick();
+        helper.assertFalse(pig.isOnFire(), "an ember two blocks away should miss");
+
+        helper.getLevel().addFreshEntity(ember(helper, new Vec3(4.5, 4.4, 4.5), new Vec3(0, -0.2, 0)));
+        helper.succeedWhen(() -> helper.assertTrue(pig.isOnFire(), "pig should be burning"));
+    }
+
+    private static void assertEmberLights(GameTestHelper helper, Pig pig, Vec3 from, Vec3 speed) {
+        EmberEntity ember = ember(helper, from, speed);
+        while (!ember.isRemoved()) ember.tick();
+        helper.assertTrue(pig.isOnFire(), "ember from " + from + " at " + speed + " flew through the pig");
+        pig.setRemainingFireTicks(0);
+    }
+
+    private static EmberEntity ember(GameTestHelper helper, Vec3 from, Vec3 speed) {
+        Vec3 at = helper.absoluteVec(from);
+        return new EmberEntity(helper.getLevel(), at.x, at.y, at.z, speed.x, speed.y, speed.z);
     }
 
     @GameTest(template = PLATFORM)
