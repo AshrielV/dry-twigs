@@ -47,11 +47,15 @@ import net.neoforged.neoforge.event.tick.LevelTickEvent;
  * <p>Some levels load and unload the sections of a chunk separately, as players move up and down (with Better Cubic
  * Chunks, for example). No event or block change tells of that, so the index looks for itself:
  * <ul>
- *   <li>the sections around fires that burn and around players are searched for blossoms, at most once a second each;
+ *   <li>the sections around fires that burn and around players are searched for blossoms, once for as long as they stay
+ *       the same section and something keeps asking;
  *   <li>a blossom that turns out to be gone is forgotten, and so are the fires of a section that has been replaced.
  * </ul>
- * Such a chunk can have tens of thousands of sections, so nothing here goes through all of them or keeps something for
- * each.
+ * Such levels also write into sections that are there already, as the ones around them are generated. So a section whose
+ * palette had no fire or no blossom gets another look every second, which costs next to nothing.
+ *
+ * <p>Such a chunk can have tens of thousands of sections, so nothing here goes through all of them or keeps something
+ * for each.
  */
 public final class SporeBlossomWard {
     /** Same box as {@link SporeBlossomBlock#animateTick}: 10 blocks sideways, and the blossom's layer plus 9 below. */
@@ -72,8 +76,12 @@ public final class SporeBlossomWard {
         private final Long2ObjectOpenHashMap<LongOpenHashSet>[] blossoms;
         /** Fires by chunk, then by section index. A missing section hasn't been read yet. */
         private final Long2ObjectOpenHashMap<Int2ObjectMap<SectionFires>> fires = new Long2ObjectOpenHashMap<>();
-        /** Sections searched for blossoms since the interval began. */
-        private final LongOpenHashSet searched = new LongOpenHashSet();
+        /**
+         * Sections searched for blossoms since the interval began, and during the one before. Block changes keep what was
+         * found current, so the same section isn't read twice in a row. Null for one that couldn't have any.
+         */
+        private Long2ObjectOpenHashMap<LevelChunkSection> searched = new Long2ObjectOpenHashMap<>();
+        private Long2ObjectOpenHashMap<LevelChunkSection> searchedBefore = new Long2ObjectOpenHashMap<>();
         private final LongArrayList due = new LongArrayList();
         private int tick;
 
@@ -97,6 +105,14 @@ public final class SporeBlossomWard {
             if (inChunk != null && inChunk.remove(pos) && inChunk.isEmpty()) group.remove(chunk);
         }
 
+        /** Forgets a blossom that is no longer there, and that its section was searched: the section may come back. */
+        private void forgetBlossom(ChunkPos chunk, BlockPos pos, int section) {
+            removeBlossom(chunk.toLong(), pos.asLong());
+            long at = SectionPos.asLong(chunk.x, section, chunk.z);
+            searched.remove(at);
+            searchedBefore.remove(at);
+        }
+
         /** The fires in one section, reading the section if this is the first time it is asked for. */
         @Nullable
         private LongOpenHashSet firesIn(ServerLevel level, int chunkX, int chunkZ, int section) {
@@ -105,9 +121,11 @@ public final class SporeBlossomWard {
             if (known != null) return known;
             LevelChunk chunk = level.getChunkSource().getChunkNow(chunkX, chunkZ);
             if (chunk == null) return null;
+            LevelChunkSection read = chunk.getSection(section);
+            if (!mayHave(read, IS_FIRE)) read = null;
             LongOpenHashSet found = new LongOpenHashSet(0);
-            find(chunk, section, IS_FIRE, found::add);
-            fires.computeIfAbsent(key, c -> new Int2ObjectArrayMap<>(2)).put(section, new SectionFires(chunk.getSection(section), found));
+            if (read != null) find(chunk, section, IS_FIRE, found::add);
+            fires.computeIfAbsent(key, c -> new Int2ObjectArrayMap<>(2)).put(section, new SectionFires(read, found));
             return found;
         }
 
@@ -117,6 +135,15 @@ public final class SporeBlossomWard {
             Int2ObjectMap<SectionFires> inChunk = fires.get(chunk);
             SectionFires known = inChunk == null ? null : inChunk.get(section);
             return known == null ? null : known.positions;
+        }
+
+        private void beginInterval(ServerLevel level) {
+            // Swapped, so sections nobody asks for any more drop out.
+            Long2ObjectOpenHashMap<LevelChunkSection> before = searchedBefore;
+            searchedBefore = searched;
+            searched = before;
+            searched.clear();
+            forgetReplacedSections(level);
         }
 
         /** Forgets the fires of sections that are no longer in the level. What replaced them is read when it is needed. */
@@ -133,17 +160,29 @@ public final class SporeBlossomWard {
         }
     }
 
-    /** The fires found in a section, and the section itself, to tell when another one has taken its place. */
-    private record SectionFires(LevelChunkSection section, LongOpenHashSet positions) {}
+    /**
+     * The fires found in a section, and the section itself, to tell when another one has taken its place. Null for a
+     * section that couldn't have any, so that it is looked at again.
+     */
+    private record SectionFires(@Nullable LevelChunkSection section, LongOpenHashSet positions) {}
 
     private static Index index(ServerLevel level) {
         return INDEXES.computeIfAbsent(level, l -> new Index());
     }
 
-    /** Reports matching blocks of a chunk section. Asks its palette first, so a section without any costs next to nothing. */
+    /** With fire ticking off, fires neither spread nor go out by themselves, so blossoms leave them be too. */
+    private static boolean active(ServerLevel level) {
+        return DryTwigsConfig.BLOSSOMS_ENABLED.get() && level.getGameRules().getBoolean(GameRules.RULE_DOFIRETICK);
+    }
+
+    /** Whether a section may have a matching block, going by its palette. That costs next to nothing. */
+    private static boolean mayHave(LevelChunkSection section, Predicate<BlockState> wanted) {
+        return !section.hasOnlyAir() && section.maybeHas(wanted);
+    }
+
+    /** Reports matching blocks of a chunk section. Ask {@link #mayHave} first: this goes through all of them. */
     private static void find(LevelChunk chunk, int sectionIndex, Predicate<BlockState> wanted, LongConsumer found) {
         LevelChunkSection section = chunk.getSection(sectionIndex);
-        if (section.hasOnlyAir() || !section.maybeHas(wanted)) return;
         int minX = chunk.getPos().getMinBlockX();
         int minY = SectionPos.sectionToBlockCoord(chunk.getSectionYFromSectionIndex(sectionIndex));
         int minZ = chunk.getPos().getMinBlockZ();
@@ -181,7 +220,7 @@ public final class SporeBlossomWard {
     /** Called for every block change on the server, so it stays trivial for everything but blossoms and fire. */
     public static void onBlockChanged(ServerLevel level, BlockPos pos, BlockState oldState, BlockState newState) {
         // World generation reports what it places too, from its own threads and before it is in the level. Those blossoms
-        // are found like saved ones.
+        // and fires are found like saved ones.
         if (!level.getServer().isSameThread()) return;
         boolean blossom = IS_BLOSSOM.test(newState);
         if (blossom != IS_BLOSSOM.test(oldState)) {
@@ -207,14 +246,14 @@ public final class SporeBlossomWard {
 
     /** A burning fire looks for the blossoms that reach it, and makes sure it is known itself. */
     public static void onFireTick(ServerLevel level, BlockPos fire) {
-        if (!DryTwigsConfig.BLOSSOMS_ENABLED.get()) return;
+        if (!active(level)) return;
         Index index = index(level);
         findBlossoms(level, index, fire.offset(-RADIUS, 0, -RADIUS), fire.offset(RADIUS, DEPTH, RADIUS));
         LongOpenHashSet inSection = index.knownFires(ChunkPos.asLong(fire), level.getSectionIndex(fire.getY()));
         if (inSection != null) inSection.add(fire.asLong());
     }
 
-    /** Indexes the blossoms in every loaded section between two corners, except in those already searched this interval. */
+    /** Indexes the blossoms in every loaded section between two corners, except in those searched before. */
     private static void findBlossoms(ServerLevel level, Index index, BlockPos from, BlockPos to) {
         int minSection = Math.max(level.getSectionIndex(from.getY()), 0);
         int maxSection = Math.min(level.getSectionIndex(to.getY()), level.getSectionsCount() - 1);
@@ -223,9 +262,14 @@ public final class SporeBlossomWard {
         for (int cx = SectionPos.blockToSectionCoord(from.getX()); cx <= maxChunkX; cx++) {
             for (int cz = SectionPos.blockToSectionCoord(from.getZ()); cz <= maxChunkZ; cz++) {
                 for (int section = minSection; section <= maxSection; section++) {
-                    if (!index.searched.add(SectionPos.asLong(cx, section, cz))) continue;
+                    long at = SectionPos.asLong(cx, section, cz);
+                    if (index.searched.containsKey(at)) continue;
                     LevelChunk chunk = level.getChunkSource().getChunkNow(cx, cz);
                     if (chunk == null) continue;
+                    LevelChunkSection read = chunk.getSection(section);
+                    if (!mayHave(read, IS_BLOSSOM)) read = null;
+                    index.searched.put(at, read);
+                    if (read == null || read == index.searchedBefore.get(at)) continue;
                     long key = chunk.getPos().toLong();
                     find(chunk, section, IS_BLOSSOM, pos -> index.addBlossom(key, pos));
                 }
@@ -237,24 +281,21 @@ public final class SporeBlossomWard {
 
     public static void onLevelTick(LevelTickEvent.Post event) {
         if (!(event.getLevel() instanceof ServerLevel level) || !level.tickRateManager().runsNormally()) return;
-        Index index = index(level);
+        // A level needs no index until it has a blossom, a burning fire or a player.
+        Index index = level.players().isEmpty() ? INDEXES.get(level) : index(level);
+        if (index == null) return;
         index.tick = (index.tick + 1) % INTERVAL;
-        boolean enabled = DryTwigsConfig.BLOSSOMS_ENABLED.get();
-        if (index.tick == 0) {
-            index.searched.clear();
-            index.forgetReplacedSections(level);
-            if (enabled) {
-                // Soul fire never ticks, so it can't look for blossoms itself.
-                for (ServerPlayer player : level.players()) {
-                    BlockPos at = player.blockPosition();
-                    findBlossoms(level, index, at.offset(-16, -16, -16), at.offset(16, 16, 16));
-                }
-            }
+        if (index.tick == 0) index.beginInterval(level);
+        if (!active(level)) return;
+        // Soul fire never ticks, and fire placed by world generation doesn't start to, so those can't look for blossoms
+        // themselves. Each player has one tick of the interval, which spreads the work.
+        for (ServerPlayer player : level.players()) {
+            if ((player.getId() + index.tick) % INTERVAL != 0) continue;
+            BlockPos at = player.blockPosition();
+            findBlossoms(level, index, at.offset(-16, -16, -16), at.offset(16, 16, 16));
         }
         Long2ObjectOpenHashMap<LongOpenHashSet> group = index.blossoms[index.tick];
-        if (group.isEmpty() || !enabled) return;
-        // With fire ticking off, fires neither spread nor go out by themselves, so blossoms leave them be too.
-        if (!level.getGameRules().getBoolean(GameRules.RULE_DOFIRETICK)) return;
+        if (group.isEmpty()) return;
 
         // Collected first: putting a fire out changes blocks, which may change the index.
         LongArrayList due = index.due;
@@ -272,7 +313,7 @@ public final class SporeBlossomWard {
                 extinguishNearest(level, blossom, limit);
             } else {
                 // Its section was unloaded, or it was removed without a block update.
-                index.removeBlossom(at.toLong(), blossom.asLong());
+                index.forgetBlossom(at, blossom, chunk.getSectionIndex(blossom.getY()));
             }
         }
     }

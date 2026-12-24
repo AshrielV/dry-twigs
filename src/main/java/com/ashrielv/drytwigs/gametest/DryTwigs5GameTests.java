@@ -48,25 +48,33 @@ public final class DryTwigs5GameTests {
         });
     }
 
-    /** Soul fire never ticks, so its blossom is only found once a player comes near. */
+    /**
+     * Soul fire never ticks, and fire that came with its section only does if a tick was saved for it. Their blossom is
+     * found once a player comes near.
+     */
     @GameTest(template = PLATFORM, timeoutTicks = 200)
     public static void blossomInSectionLoadedLaterIsFoundByPlayers(GameTestHelper helper) {
         ServerLevel level = fireTicking(helper);
         BlockPos corner = sectionCorner(helper, 235);
-        BlockPos fire = corner.offset(5, 4, 6);
+        BlockPos soulFire = corner.offset(5, 4, 6);
+        BlockPos fire = corner.offset(11, 4, 10);
         LevelChunkSection section = emptySection(level);
         put(section, corner.offset(8, 13, 8), Blocks.STONE);
         put(section, corner.offset(8, 12, 8), Blocks.SPORE_BLOSSOM);
-        put(section, fire.below(), Blocks.SOUL_SOIL);
-        put(section, fire, Blocks.SOUL_FIRE);
+        put(section, soulFire.below(), Blocks.SOUL_SOIL);
+        put(section, soulFire, Blocks.SOUL_FIRE);
+        put(section, fire.below(), Blocks.NETHERRACK);
+        put(section, fire, Blocks.FIRE);
         LevelChunkSection before = swapSection(level, corner, section);
         ServerPlayer player = helper.makeMockServerPlayerInLevel();
         player.setPos(corner.getX() + 12.5, corner.getY() + 5, corner.getZ() + 12.5);
-        helper.runAfterDelay(45, () -> {
-            boolean out = level.getBlockState(fire).isAir();
+        helper.runAfterDelay(NOTICED, () -> {
+            boolean soulFireOut = level.getBlockState(soulFire).isAir();
+            boolean fireOut = level.getBlockState(fire).isAir();
             level.getServer().getPlayerList().remove(player);
             swapSection(level, corner, before);
-            helper.assertTrue(out, "the blossom should have put the soul fire out");
+            helper.assertTrue(soulFireOut, "the blossom should have put the soul fire out");
+            helper.assertTrue(fireOut, "the blossom should have put the fire out");
             helper.succeed();
         });
     }
@@ -110,6 +118,28 @@ public final class DryTwigs5GameTests {
             put(section, fire.below(), Blocks.SOUL_SOIL);
             put(section, fire, Blocks.SOUL_FIRE);
             swapSection(level, below, section);
+        });
+        helper.runAfterDelay(70, () -> {
+            helper.assertTrue(level.getBlockState(fire).isAir(), "the soul fire should be out");
+            level.removeBlock(blossom, false);
+            helper.succeed();
+        });
+    }
+
+    /** Such levels also write into sections that are there already, as the ones around them are generated. */
+    @GameTest(template = PLATFORM, timeoutTicks = 200)
+    public static void fireWrittenIntoKnownSectionIsSeen(GameTestHelper helper) {
+        ServerLevel level = fireTicking(helper);
+        BlockPos corner = sectionCorner(helper, 375);
+        BlockPos blossom = corner.offset(8, 9, 8);
+        BlockPos fire = corner.offset(5, 4, 6);
+        level.setBlock(blossom.above(), Blocks.STONE.defaultBlockState(), Block.UPDATE_ALL);
+        level.setBlock(blossom, Blocks.SPORE_BLOSSOM.defaultBlockState(), Block.UPDATE_ALL);
+        // by now the blossom has read the section, and found no fire in it
+        helper.runAfterDelay(25, () -> {
+            LevelChunkSection section = level.getChunkAt(corner).getSection(level.getSectionIndex(corner.getY()));
+            put(section, fire.below(), Blocks.SOUL_SOIL);
+            put(section, fire, Blocks.SOUL_FIRE);
         });
         helper.runAfterDelay(70, () -> {
             helper.assertTrue(level.getBlockState(fire).isAir(), "the soul fire should be out");
