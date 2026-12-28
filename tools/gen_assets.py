@@ -1,10 +1,9 @@
 """Generates Dry Twigs' pixel-art textures and the thorns block model.
 
 Run from the repository root:  python tools/gen_assets.py
-Deterministic (fixed seeds), so re-running reproduces the committed assets.
+Deterministic, so re-running reproduces the committed assets.
 """
 import json
-import math
 import os
 import random
 
@@ -20,63 +19,93 @@ def hexc(h, a=255):
     return (int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16), a)
 
 
-# Dry, sun-bleached stick palette (light -> dark)
-STICK = [hexc("#c2a074"), hexc("#a8865a"), hexc("#8f6e45"), hexc("#7a5b37")]
-BARK_SHADOW = hexc("#3e2b19")
-GAP = [hexc("#2b1d11"), hexc("#33231a"), hexc("#271a0f")]
+# ---------- twigs ----------
+# Colours of vanilla's oak log and planks, dark to light: gap, underside, shade, bark, lit bark, bright bark, broken end.
+WOOD = [hexc(h) for h in ("#382b18", "#4c3d26", "#5f4a2b", "#745a36", "#917142", "#a9854f", "#c29d62")]
+
+# Every twig has its place: "x0,y0,x1,y1" from end to end, over the edge means on from the other side. The light comes
+# from the upper left. The first line of a layout is the lowest layer, half in the dark; the third lies on top.
+CROSSED = (
+    "8,4,20,8 0,5,11,9 15,6,15,18 2,5,12,2 2,12,10,4 1,15,9,12 11,13,21,18 6,12,17,8",
+    "5,15,14,19 9,13,20,19 0,14,9,17 3,5,14,9 15,2,19,11",
+    "4,2,12,5 1,10,9,7 11,8,8,14")  # clear of the corners: with a twig from corner to corner a large heap shows a net
+HEAPED = (
+    "5,11,16,15 6,2,17,-4 12,13,22,16 5,4,15,7 2,4,12,-1 9,8,15,20 2,15,14,3 8,10,18,7",
+    "11,13,18,15 1,11,10,15 8,2,15,2 1,8,11,11 14,5,25,-6",
+    "15,6,24,15 13,2,23,7 3,1,14,-5 0,10,9,7")
+LAID = (
+    "6,0,19,6 15,0,26,2 7,6,20,12 6,3,19,9 1,6,9,9 10,15,18,15 5,14,18,10 5,8,16,12",
+    "7,2,19,2 1,10,11,8 6,0,14,4 14,6,24,4 8,14,16,11",
+    "14,13,22,13 6,0,17,-2 15,3,25,0")
+LAID_TOO = (
+    "13,4,26,-9 3,11,13,13 11,8,24,8 9,6,20,10 13,3,26,0 7,0,20,3 4,3,14,1 6,2,19,-11",
+    "0,13,11,2 12,14,21,11 10,15,17,14 14,15,24,20 10,9,22,13",
+    "11,3,23,9 7,5,15,3 15,8,25,5")
+BROKEN = (
+    "5,2,10,7 15,13,20,11 0,14,5,16 1,10,3,13 11,9,12,7 3,5,5,4 4,5,4,10 11,14,14,14",
+    "15,8,17,3 8,9,8,12 13,9,18,14 14,6,19,6 6,14,9,15 6,2,8,5 14,9,18,11",
+    "0,15,2,20 5,12,9,14 7,6,13,0 13,13,13,19")
 
 
-def line_pixels(x0, y0, angle, length):
-    pts = []
-    dx, dy = math.cos(angle), math.sin(angle)
-    seen = set()
-    for i in range(int(length * 2) + 1):
-        t = i / 2.0
-        p = (int(round(x0 + dx * t)) % 16, int(round(y0 + dy * t)) % 16)
-        if p not in seen:
-            seen.add(p)
-            pts.append(p)
+def numbers(text):
+    return [tuple(int(n) for n in item.split(",")) for item in text.split()]
+
+
+def twigs(layout):
+    """Shades (indices of WOOD) of a face covered in twigs, two pixels thick each: the lit side and the one below it."""
+    face = [[1] * 16 for _ in range(16)]
+
+    def put(x, y, shade):
+        face[y % 16][x % 16] = shade
+
+    for layer, line in enumerate(layout):
+        lit = 3 + layer
+        for x0, y0, x1, y1 in numbers(line):
+            pts = bresenham(x0, y0, x1, y1)
+            dx, dy = (1, 0) if abs(y1 - y0) > abs(x1 - x0) else (0, 1)
+            body = set(pts) | {(x + dx, y + dy) for x, y in pts}
+            for x, y in pts:  # its shadow
+                if (x + 2 * dx, y + 2 * dy) not in body:
+                    put(x + 2 * dx, y + 2 * dy, 0)
+            for x, y in pts:
+                put(x + dx, y + dy, lit - 2)
+            for x, y in pts:
+                put(x, y, lit)
+            for x, y in pts[:1] * (layer > 0) + pts[-1:] * (layer > 1):  # where it broke off
+                put(x, y, lit + 1)
+    return face
+
+
+def bresenham(x0, y0, x1, y1):
+    dx, dy = abs(x1 - x0), abs(y1 - y0)
+    sx, sy = 1 if x1 > x0 else -1, 1 if y1 > y0 else -1
+    err, pts = dx - dy, [(x0, y0)]
+    while (x0, y0) != (x1, y1):
+        e = 2 * err
+        if e > -dy:
+            err -= dy
+            x0 += sx
+        if e < dx:
+            err += dx
+            y0 += sy
+        pts.append((x0, y0))
     return pts
 
 
-def stick_mess(seed, count, min_len, max_len, angle_fn, dull=0):
-    rnd = random.Random(seed)
+def paint(face):
     img = Image.new("RGBA", (16, 16))
     px = img.load()
     for y in range(16):
         for x in range(16):
-            px[x, y] = rnd.choice(GAP)
-    for _ in range(count):
-        x0, y0 = rnd.uniform(0, 16), rnd.uniform(0, 16)
-        ang = angle_fn(rnd)
-        length = rnd.uniform(min_len, max_len)
-        body = STICK[min(len(STICK) - 1, rnd.randrange(len(STICK)) + dull)]
-        pts = line_pixels(x0, y0, ang, length)
-        # drop shadow one pixel "below" (screen-down) every stick pixel
-        for (x, y) in pts:
-            sx, sy = x, (y + 1) % 16
-            if (sx, sy) not in pts:
-                px[sx, sy] = BARK_SHADOW
-        for i, (x, y) in enumerate(pts):
-            c = body
-            # lighter tip on one end, darker knot now and then
-            if i == 0:
-                c = STICK[max(0, STICK.index(body) - 1)]
-            elif rnd.random() < 0.12:
-                c = STICK[min(len(STICK) - 1, STICK.index(body) + 1)]
-            px[x, y] = c
+            px[x, y] = WOOD[face[y][x]]
     return img
 
 
-def any_angle(rnd):
-    return rnd.uniform(0, math.pi)
-
-
-def thatch_angle(rnd):
-    # mostly horizontal layering with a few strays
-    if rnd.random() < 0.8:
-        return rnd.uniform(-0.45, 0.45)
-    return rnd.uniform(0.6, math.pi - 0.6)
+def twig_textures():
+    """The faces of the twig bundle and the brush pile by name."""
+    return {"twig_bundle_top": paint(twigs(CROSSED)), "twig_bundle_side": paint(twigs(LAID)),
+            "twig_bundle_end": paint(twigs(LAID_TOO)), "twig_bundle_crunched": paint(twigs(BROKEN)),
+            "brush_pile_top": paint(twigs(HEAPED)), "brush_pile_side": paint(twigs(LAID_TOO))}
 
 
 def thorns(seed):
@@ -245,18 +274,15 @@ def sprite(rows, palette):
 def main():
     os.makedirs(TEX, exist_ok=True)
     os.makedirs(MODELS, exist_ok=True)
-    stick_mess(101, 16, 6, 12, any_angle).save(os.path.join(TEX, "twig_bundle_top.png"))
-    stick_mess(202, 15, 7, 13, thatch_angle).save(os.path.join(TEX, "twig_bundle_side.png"))
-    stick_mess(303, 26, 2, 4, any_angle, dull=1).save(os.path.join(TEX, "twig_bundle_crunched.png"))
-    stick_mess(404, 18, 6, 13, any_angle).save(os.path.join(TEX, "brush_pile_top.png"))
-    stick_mess(505, 18, 7, 14, thatch_angle).save(os.path.join(TEX, "brush_pile_side.png"))
+    for name, img in twig_textures().items():
+        img.save(os.path.join(TEX, name + ".png"))
     img, hooks, rnd = thorns(606)
     img.save(os.path.join(TEX, "thorns.png"))
     thorn_hook_texture().save(os.path.join(TEX, "thorn_hook.png"))
     sprite(CRACKLE_FLOWER, CRACKLE_PALETTE).save(os.path.join(TEX, "crackle_flower.png"))
     os.makedirs(os.path.join(ROOT, "textures", "entity"), exist_ok=True)
     thorn_shard_texture().save(os.path.join(ROOT, "textures", "entity", "thorn_shard.png"))
-    with open(os.path.join(MODELS, "thorns.json"), "w") as f:
+    with open(os.path.join(MODELS, "thorns.json"), "w", newline="\n") as f:
         json.dump(thorns_model(hooks, rnd), f, indent=2)
     print("hooks:", hooks)
 

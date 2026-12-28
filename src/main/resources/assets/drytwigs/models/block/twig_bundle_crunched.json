@@ -1,9 +1,10 @@
 {
   "parent": "minecraft:block/block",
   "textures": {
-    "particle": "drytwigs:block/twig_bundle_crunched",
+    "particle": "drytwigs:block/twig_bundle_side",
     "top": "drytwigs:block/twig_bundle_crunched",
-    "side": "drytwigs:block/twig_bundle_side"
+    "side": "drytwigs:block/twig_bundle_side",
+    "end": "drytwigs:block/twig_bundle_end"
   },
   "elements": [
     {
@@ -64,7 +65,7 @@
             16,
             16
           ],
-          "texture": "#side",
+          "texture": "#end",
           "cullface": "west"
         },
         "east": {
@@ -74,7 +75,7 @@
             16,
             16
           ],
-          "texture": "#side",
+          "texture": "#end",
           "cullface": "east"
         }
       }

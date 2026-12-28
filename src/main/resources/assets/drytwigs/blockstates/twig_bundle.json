@@ -1,16 +1,72 @@
 {
   "variants": {
-    "crunched=false,leafy=false": {
-      "model": "drytwigs:block/twig_bundle"
-    },
-    "crunched=false,leafy=true": {
-      "model": "drytwigs:block/twig_bundle"
-    },
-    "crunched=true,leafy=false": {
-      "model": "drytwigs:block/twig_bundle_crunched"
-    },
-    "crunched=true,leafy=true": {
-      "model": "drytwigs:block/twig_bundle_crunched"
-    }
+    "crunched=false,leafy=false": [
+      {
+        "model": "drytwigs:block/twig_bundle"
+      },
+      {
+        "model": "drytwigs:block/twig_bundle",
+        "y": 90
+      },
+      {
+        "model": "drytwigs:block/twig_bundle",
+        "y": 180
+      },
+      {
+        "model": "drytwigs:block/twig_bundle",
+        "y": 270
+      }
+    ],
+    "crunched=false,leafy=true": [
+      {
+        "model": "drytwigs:block/twig_bundle"
+      },
+      {
+        "model": "drytwigs:block/twig_bundle",
+        "y": 90
+      },
+      {
+        "model": "drytwigs:block/twig_bundle",
+        "y": 180
+      },
+      {
+        "model": "drytwigs:block/twig_bundle",
+        "y": 270
+      }
+    ],
+    "crunched=true,leafy=false": [
+      {
+        "model": "drytwigs:block/twig_bundle_crunched"
+      },
+      {
+        "model": "drytwigs:block/twig_bundle_crunched",
+        "y": 90
+      },
+      {
+        "model": "drytwigs:block/twig_bundle_crunched",
+        "y": 180
+      },
+      {
+        "model": "drytwigs:block/twig_bundle_crunched",
+        "y": 270
+      }
+    ],
+    "crunched=true,leafy=true": [
+      {
+        "model": "drytwigs:block/twig_bundle_crunched"
+      },
+      {
+        "model": "drytwigs:block/twig_bundle_crunched",
+        "y": 90
+      },
+      {
+        "model": "drytwigs:block/twig_bundle_crunched",
+        "y": 180
+      },
+      {
+        "model": "drytwigs:block/twig_bundle_crunched",
+        "y": 270
+      }
+    ]
   }
 }
