@@ -2,6 +2,7 @@ package com.ashrielv.drytwigs.mixin;
 
 import com.ashrielv.drytwigs.block.BrushPileBlock;
 import com.ashrielv.drytwigs.fire.FireRules;
+import com.ashrielv.drytwigs.fire.SporeBlossomWard;
 import com.ashrielv.drytwigs.fire.VanillaFlammables;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
@@ -57,6 +58,12 @@ public abstract class FireBlockMixin {
             target = "Lnet/minecraft/world/level/block/FireBlock;getFireTickDelay(Lnet/minecraft/util/RandomSource;)I"))
     private int drytwigs$fasterFirstTick(int delay, @Local(argsOnly = true) Level level, @Local(argsOnly = true) BlockPos pos) {
         return FireRules.boostTickDelay(level, pos, delay);
+    }
+
+    /** Fire that burns looks for the spore blossoms above it, in case they aren't known yet. */
+    @Inject(method = "tick", at = @At("HEAD"))
+    private void drytwigs$findSporeBlossoms(BlockState state, ServerLevel level, BlockPos pos, RandomSource random, CallbackInfo ci) {
+        SporeBlossomWard.onFireTick(level, pos);
     }
 
     /** A fire touching a brush pile throws embers out of the pile's top. */

@@ -5,6 +5,7 @@ import com.ashrielv.drytwigs.fire.SporeBlossomWard;
 import com.ashrielv.drytwigs.registry.ModBlocks;
 import com.ashrielv.drytwigs.registry.ModItems;
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
@@ -254,12 +255,37 @@ public final class DryTwigs3GameTests {
         chunk.setBlockState(blossom.above(), Blocks.STONE.defaultBlockState(), false);
         chunk.setBlockState(blossom, Blocks.SPORE_BLOSSOM.defaultBlockState(), false);
         light(level, fire);
-        helper.runAfterDelay(30, () -> {
+        // before the fire's first tick, which would have found it
+        helper.runAfterDelay(25, () -> {
             helper.assertTrue(level.getBlockState(fire).is(Blocks.FIRE), "nothing should know about the blossom yet");
             SporeBlossomWard.onChunkLoad(new ChunkEvent.Load(chunk, false));
         });
-        helper.runAfterDelay(55, () -> {
+        helper.runAfterDelay(50, () -> {
             helper.assertTrue(level.getBlockState(fire).isAir(), "the loaded blossom should have put the fire out");
+            level.removeBlock(blossom, false);
+            helper.succeed();
+        });
+    }
+
+    /** World generation reports the blossoms it places too, from its own threads. Those must stay out of the server's index. */
+    @GameTest(template = PLATFORM, timeoutTicks = 100)
+    public static void blossomFromWorldGenerationWaitsForItsChunk(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        level.getGameRules().getRule(GameRules.RULE_DOFIRETICK).set(true, level.getServer());
+        BlockPos blossom = helper.absolutePos(new BlockPos(4, 340, 4));
+        BlockPos fire = blossom.offset(-3, -4, 1);
+        LevelChunk chunk = level.getChunkAt(blossom);
+        level.setBlock(fire.below(), Blocks.SOUL_SOIL.defaultBlockState(), Block.UPDATE_ALL);
+        level.setBlock(fire, Blocks.SOUL_FIRE.defaultBlockState(), Block.UPDATE_ALL);
+        chunk.setBlockState(blossom.above(), Blocks.STONE.defaultBlockState(), false);
+        chunk.setBlockState(blossom, Blocks.SPORE_BLOSSOM.defaultBlockState(), false);
+        CompletableFuture.runAsync(() -> level.onBlockStateChange(blossom, Blocks.AIR.defaultBlockState(), Blocks.SPORE_BLOSSOM.defaultBlockState())).join();
+        helper.runAfterDelay(30, () -> {
+            helper.assertTrue(level.getBlockState(fire).is(Blocks.SOUL_FIRE), "nothing should know about the blossom yet");
+            SporeBlossomWard.onChunkLoad(new ChunkEvent.Load(chunk, true));
+        });
+        helper.runAfterDelay(55, () -> {
+            helper.assertTrue(level.getBlockState(fire).isAir(), "the generated blossom should have put the fire out");
             level.removeBlock(blossom, false);
             helper.succeed();
         });

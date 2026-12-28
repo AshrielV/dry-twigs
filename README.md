@@ -87,7 +87,8 @@ down to 9 below it.
 - Campfires, lava and burning mobs aren't affected. With `doFireTick` off, blossoms leave fires alone.
 
 Blossoms don't scan blocks to find fire. The mod keeps a list of the fires near blossoms and updates it as
-blocks change.
+blocks change. This also works at every height in very tall worlds that load the sections of a chunk
+separately, such as those of Better Cubic Chunks.
 
 ### Burning mobs
 
