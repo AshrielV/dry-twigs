@@ -35,6 +35,18 @@ A melon that burns up explodes weakly, at a ghast fireball's strength. It hurts 
 soft blocks such as dirt, but not stone, and it doesn't blow the fire out. Set the strength with
 `melon.explosionPower`; 0 turns it off.
 
+### Any other block
+
+Two block tags, empty by default, let a data pack do the same to any block of any mod:
+
+| Tag | What it does |
+|---|---|
+| `#drytwigs:flammable` | Fire and lava can set these blocks alight, and they burn like planks. A block that burns already keeps its own speed. To make one burn faster, add it to `#drytwigs:tinder` as well, or give it a [fire rule](#configuration). |
+| `#drytwigs:shatters` | Fire breaks these blocks: as soon as it has consumed one of them, or any block beside one, that one shatters with a crack of glass and flying shards, and drops nothing. They need not burn themselves. Broken in any other way they drop what they always do. |
+
+For example, `data/drytwigs/tags/block/shatters.json` in a data pack: `{"values": ["minecraft:sea_lantern"]}`.
+Both tags are read again by `/reload`.
+
 ## Blocks
 
 - **Thorns**: a thin, non-solid briar placed face by face like glow lichen. Tiny hooked thorns, drawn as

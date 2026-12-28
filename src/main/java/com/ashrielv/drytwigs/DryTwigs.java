@@ -5,6 +5,7 @@ import com.ashrielv.drytwigs.config.MobRules;
 import com.ashrielv.drytwigs.event.BurningMobGroundFire;
 import com.ashrielv.drytwigs.registry.ModBlockEntities;
 import com.ashrielv.drytwigs.registry.ModParticles;
+import com.ashrielv.drytwigs.fire.BlockFireTags;
 import com.ashrielv.drytwigs.fire.FireRules;
 import com.ashrielv.drytwigs.fire.SporeBlossomWard;
 import com.ashrielv.drytwigs.fire.VanillaFlammables;
@@ -54,6 +55,7 @@ public final class DryTwigs {
             FireRules.invalidate();
             MobRules.invalidate();
         });
+        NeoForge.EVENT_BUS.addListener(BlockFireTags::onTagsUpdated);
         NeoForge.EVENT_BUS.addListener(BurningMobGroundFire::onEntityTick);
         NeoForge.EVENT_BUS.addListener(SporeBlossomWard::onChunkLoad);
         NeoForge.EVENT_BUS.addListener(SporeBlossomWard::onChunkUnload);

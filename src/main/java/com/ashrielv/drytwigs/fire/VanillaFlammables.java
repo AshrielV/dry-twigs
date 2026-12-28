@@ -46,6 +46,7 @@ public final class VanillaFlammables {
 
     /** Called once fire has consumed a block, with the fire or air that replaced it already in place. */
     public static void onBurntUp(Level level, BlockPos pos, BlockState burnt) {
+        BlockFireTags.onBurntUp(level, pos, burnt);
         if (!burnt.is(Blocks.MELON)) return;
         float power = DryTwigsConfig.MELON_EXPLOSION_POWER.get().floatValue();
         if (power > 0) {
