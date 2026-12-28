@@ -159,6 +159,9 @@ write(f"{D}/{NS}/damage_type/thorns.json", {
 
 # ---------- tags ----------
 write(f"{D}/{NS}/tags/block/tinder.json", {"values": [f"{NS}:thorns", f"{NS}:bursting_thorns", f"{NS}:twig_bundle"]})
+# for data packs to fill: what else burns, and what a fire shatters
+for tag in ("flammable", "shatters"):
+    write(f"{D}/{NS}/tags/block/{tag}.json", {"values": []})
 write(f"{D}/minecraft/tags/block/mineable/axe.json", {"values": [
     f"{NS}:twig_bundle", f"{NS}:brush_pile", f"{NS}:thorns", f"{NS}:bursting_thorns", f"{NS}:bursting_log"]})
 write(f"{D}/minecraft/tags/block/sword_efficient.json", {"values": [f"{NS}:thorns", f"{NS}:bursting_thorns"]})
